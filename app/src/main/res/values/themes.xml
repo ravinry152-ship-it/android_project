@@ -1,5 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.Farmerdegital" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.Farmerdegital"
+        parent="android:Theme.Material.Light.NoActionBar">
+
+        <!-- App Background -->
+        <item name="android:windowBackground">#F5F8F2</item>
+
+        <!-- Status Bar -->
+        <item name="android:statusBarColor">#0A2E14</item>
+        <item name="android:windowLightStatusBar">false</item>
+
+        <!-- Navigation Bar -->
+        <item name="android:navigationBarColor">#0A2E14</item>
+        <item name="android:windowLightNavigationBar">false</item>
+
+        <!-- UI Settings -->
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowNoTitle">true</item>
+
+    </style>
+
 </resources>
