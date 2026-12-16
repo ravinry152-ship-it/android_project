@@ -553,10 +553,10 @@ fun LoginScreen(
                             enabled = !isLoading,
                             interactionSource = buttonInteractionSource,
                             shape = fieldShape,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color.Transparent,
-                                disabledContainerColor = Color.Transparent
-                            ),
+//                            colors = ButtonDefaults.buttonColors(
+//                                containerColor = Color.Transparent,
+//                                disabledContainerColor = Color.Transparent
+//                            ),
                             contentPadding = PaddingValues(),
                             elevation = ButtonDefaults.buttonElevation(
                                 defaultElevation = 6.dp,

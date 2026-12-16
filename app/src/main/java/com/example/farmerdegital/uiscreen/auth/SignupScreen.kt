@@ -578,10 +578,10 @@ fun SignupScreen(
                             enabled = !isLoading,
                             interactionSource = buttonInteractionSource,
                             shape = fieldShape,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color.Transparent,
-                                disabledContainerColor = Color.Gray.copy(alpha = 0.4f)
-                            ),
+//                            colors = ButtonDefaults.buttonColors(
+//                                containerColor = Color.Transparent,
+//                                disabledContainerColor = Color.Gray.copy(alpha = 0.4f)
+//                            ),
                             contentPadding = PaddingValues(),
                             elevation = ButtonDefaults.buttonElevation(
                                 defaultElevation = 6.dp,

@@ -1,2 +1,26 @@
 package com.example.farmerdegital.data.models
 
+import com.google.gson.annotations.SerializedName
+
+data class Product(
+    val id: Int,
+
+    @SerializedName("product_name")
+    val productName: String,
+
+    @SerializedName("product_price")
+    val productPrice: String,
+
+    @SerializedName("product_description")
+    val productDescription: String,
+
+    val quantity: Int,
+
+    @SerializedName("product_image")
+    val productImage: String?,
+
+    @SerializedName("farmer_id")
+    val farmerId: Int,
+
+    val category: Int
+)

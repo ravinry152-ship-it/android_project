@@ -13,6 +13,15 @@ data class SignupRequest(
     val password: String
 )
 
+data class User(
+    val id: String = "",
+    val username: String = "",
+    val location: String = "",
+    val isVerified: Boolean = false
+) {
+//    val avatarUrl: Nothing?
+}
+
 data class AuthResponse(
     @SerializedName("access") val accessToken: String? = null,
     @SerializedName("refresh") val refreshToken: String? = null,

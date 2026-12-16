@@ -1,3 +1,4 @@
+
 package com.example.farmerdegital.data.remote
 
 import okhttp3.Interceptor
@@ -11,18 +12,35 @@ object RetrofitClient {
 
     private const val BASE_URL = "http://10.0.2.2:8000/api/"
 
-    // ប្រកាស token នៅទីនេះ ដើម្បីកុំឱ្យ error ជួរទី ២៤
+    @Volatile
     var token: String? = null
 
-    private val loggingInterceptor = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BODY
+    // Update Access Token ពេល Login ឬ Refresh ជោគជ័យ
+    fun updateToken(newToken: String) {
+        token = newToken
     }
 
-    private val authInterceptor = Interceptor { chain ->
-        val requestBuilder = chain.request().newBuilder()
-        token?.takeIf { it.isNotBlank() }?.let { currentToken ->
-            requestBuilder.addHeader("Authorization", "Bearer $currentToken")
+    fun clearToken() {
+        token = null
+    }
+
+    private val loggingInterceptor =
+        HttpLoggingInterceptor().apply {
+            level = HttpLoggingInterceptor.Level.BODY
+            redactHeader("Authorization")
         }
+
+    private val authInterceptor = Interceptor { chain ->
+
+        val requestBuilder = chain.request().newBuilder()
+
+        token?.takeIf { it.isNotBlank() }?.let { currentToken ->
+            requestBuilder.header(
+                "Authorization",
+                "Bearer $currentToken"
+            )
+        }
+
         chain.proceed(requestBuilder.build())
     }
 
@@ -35,7 +53,7 @@ object RetrofitClient {
             .build()
     }
 
-    private val retrofit: Retrofit by lazy {
+    val retrofit: Retrofit by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)
             .client(okHttpClient)
@@ -47,11 +65,7 @@ object RetrofitClient {
         retrofit.create(AuthApiService::class.java)
     }
 
-//    val productApi: ProductApiService by lazy {
-//        retrofit.create(ProductApiService::class.java)
-//    }
-//
-//    val orderApi: OrderApiService by lazy {
-//        retrofit.create(OrderApiService::class.java)
-//    }
+    val productApi: ProductApiService by lazy {
+        retrofit.create(ProductApiService::class.java)
+    }
 }
