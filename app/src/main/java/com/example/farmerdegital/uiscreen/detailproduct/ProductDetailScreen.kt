@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -24,21 +25,22 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.outlined.AddShoppingCart
 import androidx.compose.material.icons.outlined.Eco
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.Storefront
-import androidx.compose.material.icons.outlined.Verified
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -46,6 +48,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -54,57 +58,220 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
-import com.example.farmerdegital.uiscreen.product.PopularMarketItem
+import com.example.farmerdegital.data.models.Product
+import com.example.farmerdegital.data.repository.ProductRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.math.BigDecimal
+import java.text.DecimalFormat
 
-private val AccentGreen = Color(0xFF1E7E48)
-private val AccentGreenDark = Color(0xFF145A32)
-private val SoftBg = Color(0xFFF7F9F8)
-private val MintBadgeBg = Color(0xFFE9F8EE)
+private const val IMAGE_BASE_URL = "http://10.0.2.2:8000/"
+
+private val FarmGreenPrimary = Color(0xFF1E7E48)
+private val FarmGreenLight = Color(0xFFE8F5EE)
+private val FarmCoralCta = Color(0xFFE5484D)
+private val BackgroundSoft = Color(0xFFF6F7F9)
+private val TextPrimary = Color(0xFF1A1D1A)
+private val TextSecondary = Color(0xFF64748B)
+private val BorderLight = Color(0xFFE2E8F0)
+
+private val productCategories = listOf(
+    "ស្រូវ អង្ករ",
+    "បន្លែផ្លែឈើ",
+    "គ្រាប់ពូជ",
+    "ជី និងថ្នាំកសិកម្ម",
+    "កសិផលផ្សេងៗ"
+)
+
+private fun categoryName(id: Int): String =
+    productCategories.getOrNull(id - 1) ?: "កសិផល"
+
+private fun resolveImageUrl(path: String?): String? {
+    if (path.isNullOrBlank()) return null
+    return if (path.startsWith("http://") || path.startsWith("https://")) {
+        path
+    } else {
+        IMAGE_BASE_URL + path.trimStart('/')
+    }
+}
+
+data class ProductDetailUiModel(
+    val id: Int = 1,
+    val name: String = "បន្លែស្រស់សរីរាង្គ (Fresh Organic Vegetables)",
+    val categoryName: String = "បន្លែរ",
+    val pricePerKg: Double = 3500.0,
+    val stockKg: Int = 50,
+    val description: String = "ផលិតផលកសិកម្មស្រស់ៗប្រមូលផលថ្មីៗពីកសិដ្ឋាន មិនប្រើថ្នាំគីមីលើសកម្រិត និងធានាគុណភាពសម្រាប់ការចម្អិនប្រចាំថ្ងៃ។",
+    val sellerName: String = "កសិដ្ឋាន ធម្មជាតិខ្មែរ",
+    val sellerLocation: String = "ខេត្តកណ្ដាល • ដឹកជញ្ជូនក្នុងថ្ងៃ",
+    val phoneNumber: String = "",
+    val imageUrl: String? = null,
+    val isVerified: Boolean = true
+)
+
+private fun Product.toDetailUiModel(): ProductDetailUiModel {
+    val resolvedLocation = location.takeIf { it.isNotBlank() } ?: "មិនបានបញ្ជាក់ទីតាំង"
+    return ProductDetailUiModel(
+        id = id,
+        name = productName,
+        categoryName = categoryName(category),
+        pricePerKg = productPrice.toDoubleOrNull() ?: 0.0,
+        stockKg = quantity,
+        description = productDescription.takeIf { it.isNotBlank() }
+            ?: "មិនមានព័ត៌មានលម្អិតសម្រាប់ផលិតផលនេះទេ។",
+        sellerName = storeName?.takeIf { it.isNotBlank() } ?: "កសិករលេខ #$farmerId",
+        sellerLocation = resolvedLocation,
+        phoneNumber = phoneNumber,
+        imageUrl = resolveImageUrl(productImage),
+        isVerified = true
+    )
+}
+
+data class ProductDetailUiState(
+    val product: ProductDetailUiModel? = null,
+    val isLoading: Boolean = false,
+    val error: String? = null
+)
+
+class ProductDetailViewModel(
+    private val repository: ProductRepository = ProductRepository()
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(ProductDetailUiState())
+    val uiState: StateFlow<ProductDetailUiState> = _uiState.asStateFlow()
+
+    private var loadedProductId: Int? = null
+
+    fun loadProduct(productId: Int, force: Boolean = false) {
+        if (!force && loadedProductId == productId && _uiState.value.product != null) {
+            return
+        }
+        loadedProductId = productId
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, error = null) }
+
+            repository.getProductById(productId).fold(
+                onSuccess = { product ->
+                    _uiState.value = ProductDetailUiState(
+                        product = product.toDetailUiModel(),
+                        isLoading = false,
+                        error = null
+                    )
+                },
+                onFailure = { error ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            error = error.message ?: "រកមិនឃើញព័ត៌មានទំនិញទេ"
+                        )
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+fun ProductDetailRoute(
+    productId: Int,
+    onBackClick: () -> Unit = {},
+    onAddToCart: (ProductDetailUiModel, Int) -> Unit = { _, _ -> },
+    onBuyNow: (ProductDetailUiModel, Int) -> Unit = { _, _ -> },
+    onSellerClick: (ProductDetailUiModel) -> Unit = {},
+    productDetailViewModel: ProductDetailViewModel = viewModel()
+) {
+    val uiState by productDetailViewModel.uiState.collectAsState()
+
+    LaunchedEffect(productId) {
+        productDetailViewModel.loadProduct(productId)
+    }
+
+    when {
+        uiState.isLoading && uiState.product == null -> {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = FarmGreenPrimary)
+            }
+        }
+
+        uiState.product != null -> {
+            ProductDetailScreen(
+                product = uiState.product!!,
+                onBackClick = onBackClick,
+                onAddToCart = onAddToCart,
+                onBuyNow = onBuyNow,
+                onSellerClick = onSellerClick
+            )
+        }
+
+        else -> {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(BackgroundSoft)
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = uiState.error ?: "រកមិនឃើញព័ត៌មានទំនិញទេ",
+                    color = TextSecondary,
+                    fontSize = 14.sp
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Button(
+                    onClick = { productDetailViewModel.loadProduct(productId, force = true) },
+                    colors = ButtonDefaults.buttonColors(containerColor = FarmGreenPrimary)
+                ) {
+                    Text("ព្យាយាមម្តងទៀត")
+                }
+            }
+        }
+    }
+}
 
 @Composable
 fun ProductDetailScreen(
-    item: PopularMarketItem,
-    description: String = "ផលិតផលកសិកម្មស្រស់ៗ ដាំដុះតាមបែបធម្មជាតិ មិនប្រើប្រាស់សារធាតុគីមីប៉ះពាល់សុខភាព ប្រមូលផលថ្មីៗពីចម្ការកសិករផ្ទាល់។",
-    farmerName: String = "កសិដ្ឋាន បៃតងធម្មជាតិ",
-    location: String = "ខេត្តបាត់ដំបង",
-    stockKg: Int = 50,
+    product: ProductDetailUiModel = ProductDetailUiModel(),
     onBackClick: () -> Unit = {},
-    onAddToCart: (PopularMarketItem, Int) -> Unit = { _, _ -> },
-    onBuyNow: (PopularMarketItem, Int) -> Unit = { _, _ -> }
+    onAddToCart: (ProductDetailUiModel, Int) -> Unit = { _, _ -> },
+    onBuyNow: (ProductDetailUiModel, Int) -> Unit = { _, _ -> },
+    onSellerClick: (ProductDetailUiModel) -> Unit = {}
 ) {
-    var quantity by remember { mutableIntStateOf(1) }
-    var isFavorite by remember { mutableStateOf(false) }
+    var quantity by remember(product.id) { mutableIntStateOf(1) }
+    var isFavorite by remember(product.id) { mutableStateOf(false) }
 
-    val totalPrice = remember(item.price, quantity) {
-        BigDecimal.valueOf(item.price)
-            .multiply(BigDecimal.valueOf(quantity.toLong()))
-            .stripTrailingZeros()
-            .toPlainString()
+    val maxStock = product.stockKg.coerceAtLeast(1)
+    val unitPriceFormatted = remember(product.pricePerKg) {
+        BigDecimal.valueOf(product.pricePerKg).stripTrailingZeros().toPlainString()
     }
-
-    val unitPriceFormatted = remember(item.price) {
-        BigDecimal.valueOf(item.price)
-//            .stripTrailingZeros
-            .toPlainString()
+    val totalPriceFormatted = remember(product.pricePerKg, quantity) {
+        val total = product.pricePerKg * quantity
+        DecimalFormat("#,###.##").format(total)
     }
 
     Scaffold(
-        containerColor = SoftBg,
+        containerColor = BackgroundSoft,
         bottomBar = {
             ProductDetailBottomBar(
-                totalPrice = totalPrice,
-                onAddToCart = { onAddToCart(item, quantity) },
-                onBuyNow = { onBuyNow(item, quantity) }
+                totalPriceText = "${totalPriceFormatted}៛",
+                quantity = quantity,
+                onAddToCart = { onAddToCart(product, quantity) },
+                onBuyNow = { onBuyNow(product, quantity) }
             )
         }
     ) { innerPadding ->
@@ -114,486 +281,389 @@ fun ProductDetailScreen(
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
         ) {
-            // ផ្នែករូបភាពទំនិញខាងលើ + ប៊ូតុង Back និង Favorite
+            // Hero Image + Overlay Back & Favorite Buttons
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(310.dp)
-                    .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
-                    .background(item.circleColor)
+                    .height(290.dp)
+                    .background(FarmGreenLight)
             ) {
-                if (!item.imageUrl.isNullOrBlank()) {
+                if (!product.imageUrl.isNullOrBlank()) {
                     AsyncImage(
-                        model = item.imageUrl,
-                        contentDescription = item.name,
+                        model = product.imageUrl,
+                        contentDescription = product.name,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
                     )
                 } else {
                     Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                Brush.verticalGradient(
-                                    colors = listOf(Color(0xFFEAF7EE), item.circleColor)
-                                )
-                            ),
+                        modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Eco,
-                            contentDescription = item.name,
-                            tint = item.iconTint,
-                            modifier = Modifier.size(110.dp)
+                            contentDescription = product.name,
+                            tint = FarmGreenPrimary,
+                            modifier = Modifier.size(96.dp)
                         )
                     }
                 }
 
-                // Top Overlay Buttons (Back & Favorite)
+                // Top Overlay Bar
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .windowInsetsPadding(WindowInsets.statusBars)
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
                         modifier = Modifier
-                            .size(42.dp)
+                            .size(40.dp)
                             .clip(CircleShape)
                             .clickable(onClick = onBackClick),
                         shape = CircleShape,
                         color = Color.White.copy(alpha = 0.92f),
-                        shadowElevation = 3.dp
+                        shadowElevation = 2.dp
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                                 contentDescription = "Back",
-                                tint = AccentGreenDark,
-                                modifier = Modifier.size(22.dp)
+                                tint = TextPrimary,
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                     }
 
                     Surface(
                         modifier = Modifier
-                            .size(42.dp)
+                            .size(40.dp)
                             .clip(CircleShape)
                             .clickable { isFavorite = !isFavorite },
                         shape = CircleShape,
                         color = Color.White.copy(alpha = 0.92f),
-                        shadowElevation = 3.dp
+                        shadowElevation = 2.dp
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Outlined.FavoriteBorder,
                                 contentDescription = "Favorite",
-                                tint = if (isFavorite) Color(0xFFD32F2F) else Color(0xFF262B28),
-                                modifier = Modifier.size(21.dp)
+                                tint = if (isFavorite) FarmCoralCta else TextPrimary,
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                     }
                 }
 
-                // Discount Tag (បើមាន)
-                if (!item.discountText.isNullOrBlank()) {
+                // Category & Stock Badges
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFFD32F2F),
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(16.dp)
+                        shape = RoundedCornerShape(8.dp),
+                        color = FarmGreenPrimary
                     ) {
                         Text(
-                            text = item.discountText,
+                            text = product.categoryName,
                             color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = Color.White.copy(alpha = 0.94f)
+                    ) {
+                        Text(
+                            text = "ស្តុក: ${product.stockKg} kg",
+                            color = TextPrimary,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // ផ្នែកព័ត៌មានលម្អិតទំនិញ
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
+            // Main Product Info Card
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = Color.White,
+                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                shadowElevation = 2.dp
             ) {
-                // Category Badge + Rating
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = MintBadgeBg
+                    Text(
+                        text = product.name,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimary
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = item.category.ifBlank { "ទំនិញកសិកម្ម" },
-                            color = AccentGreen,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                            text = "${unitPriceFormatted}៛/1kg",
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = FarmCoralCta
                         )
-                    }
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Rounded.Star,
-                            contentDescription = "Rating",
-                            tint = Color(0xFFFFB300),
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "4.8 (120 ការវាយតម្លៃ)",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = Color(0xFF5A635E),
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                // ឈ្មោះទំនិញ
-                Text(
-                    text = item.name,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF17211B)
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // តម្លៃ + ប៊ូតុងបន្ថែម/បន្ថយចំនួន (kg)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = "$unitPriceFormatted៛ / 1kg",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = AccentGreen
-                        )
-                        Text(
-                            text = "នៅសល់ក្នុងស្តុក៖ $stockKg kg",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFF6B736E)
-                        )
-                    }
-
-                    // Quantity Selector (- 1kg +)
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = Color.White,
-                        border = BorderStroke(1.dp, Color(0xFFE0E6E2))
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = FarmGreenLight
                         ) {
-                            Surface(
-                                modifier = Modifier
-                                    .size(32.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable { if (quantity > 1) quantity-- },
-                                shape = RoundedCornerShape(10.dp),
-                                color = if (quantity > 1) MintBadgeBg else Color(0xFFF1F3F2)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Remove,
-                                        contentDescription = "Decrease",
-                                        tint = if (quantity > 1) AccentGreenDark else Color.Gray,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            }
-
                             Text(
-                                text = "$quantity kg",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF17211B),
-                                modifier = Modifier.padding(horizontal = 14.dp)
+                                text = if (product.stockKg > 0) "មានក្នុងស្តុក" else "អស់ពីស្តុក",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = FarmGreenPrimary,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                             )
-
-                            Surface(
-                                modifier = Modifier
-                                    .size(32.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable { if (quantity < stockKg) quantity++ },
-                                shape = RoundedCornerShape(10.dp),
-                                color = AccentGreen
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Add,
-                                        contentDescription = "Increase",
-                                        tint = Color.White,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            }
                         }
                     }
-                }
 
-                Spacer(modifier = Modifier.height(18.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
-                // ព័ត៌មានអ្នកលក់ / កសិករ
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                ) {
+                    // Quantity Selector Row
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(14.dp),
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(BackgroundSoft)
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Surface(
-                            modifier = Modifier.size(46.dp),
-                            shape = CircleShape,
-                            color = MintBadgeBg
+
+
+//
+                    }
+
+                    Spacer(modifier = Modifier.height(18.dp))
+
+                    Text(
+                        text = "ព័ត៌មានលម្អិតទំនិញ",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimary
+                    )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Text(
+                        text = product.description,
+                        fontSize = 14.sp,
+                        lineHeight = 21.sp,
+                        color = TextSecondary
+                    )
+
+                    Spacer(modifier = Modifier.height(18.dp))
+
+                    // Seller Card
+                    Card(
+                        onClick = { onSellerClick(product) },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = BackgroundSoft),
+                        border = BorderStroke(1.dp, BorderLight)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Storefront,
-                                    contentDescription = "Farmer",
-                                    tint = AccentGreen,
-                                    modifier = Modifier.size(24.dp)
-                                )
+                            Surface(
+                                modifier = Modifier.size(46.dp),
+                                shape = CircleShape,
+                                color = FarmGreenLight
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Default.Storefront,
+                                        contentDescription = "Seller",
+                                        tint = FarmGreenPrimary,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
                             }
-                        }
 
-                        Spacer(modifier = Modifier.width(12.dp))
+                            Spacer(modifier = Modifier.width(12.dp))
 
-                        Column(modifier = Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = farmerName,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF17211B)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Icon(
-                                    imageVector = Icons.Outlined.Verified,
-                                    contentDescription = "Verified",
-                                    tint = AccentGreen,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Outlined.LocationOn,
-                                    contentDescription = "Location",
-                                    tint = Color(0xFF6B736E),
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Spacer(modifier = Modifier.width(2.dp))
-                                Text(
-                                    text = location,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = Color(0xFF6B736E)
-                                )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        text = product.sellerName,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = TextPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    if (product.isVerified) {
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Icon(
+                                            imageVector = Icons.Default.CheckCircle,
+                                            contentDescription = "Verified",
+                                            tint = FarmGreenPrimary,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(3.dp))
+
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        imageVector = Icons.Default.LocationOn,
+                                        contentDescription = null,
+                                        tint = TextSecondary,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = product.sellerLocation,
+                                        fontSize = 12.sp,
+                                        color = TextSecondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+
+                                if (product.phoneNumber.isNotBlank()) {
+                                    Spacer(modifier = Modifier.height(3.dp))
+
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            imageVector = Icons.Default.Phone,
+                                            contentDescription = null,
+                                            tint = TextSecondary,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = product.phoneNumber,
+                                            fontSize = 12.sp,
+                                            color = TextSecondary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
+
+                    Spacer(modifier = Modifier.height(20.dp))
                 }
-
-                Spacer(modifier = Modifier.height(18.dp))
-
-                // ការពិពណ៌នាទំនិញ
-                Text(
-                    text = "ព័ត៌មានលម្អិតអំពីផលិតផល",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF17211B)
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFF4A534E),
-                    lineHeight = 22.sp
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // ចំណុចពិសេស (Highlights)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    ProductHighlightChip(
-                        icon = Icons.Outlined.Eco,
-                        label = "ធម្មជាតិ 100%",
-                        modifier = Modifier.weight(1f)
-                    )
-                    ProductHighlightChip(
-                        icon = Icons.Outlined.Verified,
-                        label = "ស្រស់ថ្មីប្រចាំថ្ងៃ",
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
             }
-        }
-    }
-}
-
-@Composable
-private fun ProductHighlightChip(
-    icon: ImageVector,
-    label: String,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(14.dp),
-        color = Color.White,
-        border = BorderStroke(1.dp, Color(0xFFE5ECE7))
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = AccentGreen,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = Color(0xFF1F2A24)
-            )
         }
     }
 }
 
 @Composable
 private fun ProductDetailBottomBar(
-    totalPrice: String,
+    totalPriceText: String,
+    quantity: Int,
     onAddToCart: () -> Unit,
     onBuyNow: () -> Unit
 ) {
     Surface(
-        modifier = Modifier.fillMaxWidth(),
         color = Color.White,
-        shadowElevation = 12.dp,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+        shadowElevation = 8.dp
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+//            Column(modifier = Modifier.weight(0.9f)) {
+//                Text(
+//                    text = "សរុប ($quantity kg)",
+//                    fontSize = 11.sp,
+//                    color = TextSecondary
+//                )
+//                Text(
+//                    text = totalPriceText,
+//                    fontSize = 17.sp,
+//                    fontWeight = FontWeight.ExtraBold,
+//                    color = FarmCoralCta,
+//                    maxLines = 1,
+//                    overflow = TextOverflow.Ellipsis
+//                )
+//            }
+
+//            OutlinedButton(
+//                onClick = onAddToCart,
+//                modifier = Modifier
+//                    .weight(1f)
+//                    .height(46.dp),
+//                shape = RoundedCornerShape(12.dp),
+//                border = BorderStroke(1.5.dp, FarmGreenPrimary),
+//                contentPadding = PaddingValues(horizontal = 8.dp)
+//            ) {
+//                Icon(
+//                    imageVector = Icons.Outlined.AddShoppingCart,
+//                    contentDescription = null,
+//                    tint = FarmGreenPrimary,
+//                    modifier = Modifier.size(18.dp)
+//                )
+//                Spacer(modifier = Modifier.width(6.dp))
+//                Text(
+//                    text = "កន្ត្រក",
+//                    fontSize = 13.sp,
+//                    fontWeight = FontWeight.SemiBold,
+//                    color = FarmGreenPrimary,
+//                    maxLines = 1
+//                )
+//            }
+
+            Button(
+                onClick = onBuyNow,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(46.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = FarmGreenPrimary),
+                contentPadding = PaddingValues(horizontal = 10.dp)
             ) {
-                Text(
-                    text = "តម្លៃសរុប៖",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFF6B736E)
+                Icon(
+                    imageVector = Icons.Rounded.Forum,
+                    contentDescription = "ទំនាក់ទំនងកសិករ",
+                    tint = Color.White,
+                    modifier = Modifier.size(18.dp)
                 )
+                Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "$totalPrice៛",
-                    style = MaterialTheme.typography.titleLarge,
+                    text = "ទំនាក់ទំនងកសិករ",
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
-                    color = AccentGreenDark
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
-            }
-
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 10.dp),
-                color = Color(0xFFF0F3F1)
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                OutlinedButton(
-                    onClick = onAddToCart,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(50.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.5.dp, AccentGreen),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = AccentGreen)
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.AddShoppingCart,
-                        contentDescription = "Add to Cart",
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "ដាក់ចូលកន្ត្រក",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp
-                    )
-                }
-
-                Button(
-                    onClick = onBuyNow,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(50.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = AccentGreen)
-                ) {
-                    Text(
-                        text = "ទិញឥឡូវនេះ",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp,
-                        color = Color.White
-                    )
-                }
             }
         }
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-private fun ProductDetailScreenPreview() {
-    MaterialTheme {
-        ProductDetailScreen(
-            item = PopularMarketItem(
-                id = "p2",
-                name = "ផ្លែប៉ោមក្រហមធំៗ (Large Apples)",
-                category = "ផ្លែឈើ",
-                price = 12000.0,
-                discountText = "20% OFF"
-            )
-        )
-    }
-}
+

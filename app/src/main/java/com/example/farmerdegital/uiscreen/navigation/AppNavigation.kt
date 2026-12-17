@@ -15,9 +15,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.farmerdegital.data.local.TokenManager
 import com.example.farmerdegital.data.remote.RetrofitClient
 import com.example.farmerdegital.data.repository.AuthRepositoryImpl
@@ -26,7 +28,7 @@ import com.example.farmerdegital.uiscreen.auth.AuthViewModel
 import com.example.farmerdegital.uiscreen.auth.LoginScreen
 import com.example.farmerdegital.uiscreen.auth.Profile
 import com.example.farmerdegital.uiscreen.auth.SignupScreen
-import com.example.farmerdegital.uiscreen.detailproduct.ProductDetailScreen
+import com.example.farmerdegital.uiscreen.detailproduct.ProductDetailRoute
 import com.example.farmerdegital.uiscreen.homescreen.HomeScreen
 import com.example.farmerdegital.uiscreen.product.MarKetScreen
 import com.example.farmerdegital.uiscreen.productlist.ManageProductsScreen
@@ -51,8 +53,9 @@ object Routes {
     const val PRODUCT_LIST = "product_list"
     const val POST_PRODUCT = "post_product"
 
-    const val DETAIL_PRODUCT = "deail_product"
+    const val DETAIL_PRODUCT = "detail_product"
 
+    fun detailProduct(productId: Int) = "$DETAIL_PRODUCT/$productId"
 }
 
 @Composable
@@ -198,6 +201,12 @@ fun AppNavigation() {
                             launchSingleTop = true
                         }
                     }
+                },
+                onItemClick = { item ->
+                    val productId = item.id.toIntOrNull()
+                    if (productId != null) {
+                        navController.navigate(Routes.detailProduct(productId))
+                    }
                 }
             )
         }
@@ -216,17 +225,26 @@ fun AppNavigation() {
         }
 
 
-//        composable(Routes.DETAIL_PRODUCT) {
-//            ProductDetailScreen(
-//                onNavigateBack = {
-//                    if (!navController.popBackStack(Routes.HOME, inclusive = false)) {
-//                        navController.navigate(Routes.HOME) {
-//                            launchSingleTop = true
-//                        }
-//                    }
-//                }
-//            )
-//        }
+        composable(
+            route = "${Routes.DETAIL_PRODUCT}/{productId}",
+            arguments = listOf(
+                navArgument("productId") {
+                    type = NavType.IntType
+                }
+            )
+        ) { backStackEntry ->
+            val productId = backStackEntry.arguments?.getInt("productId") ?: return@composable
+            ProductDetailRoute(
+                productId = productId,
+                onBackClick = {
+                    if (!navController.popBackStack()) {
+                        navController.navigate(Routes.PRODUCT_ALL) {
+                            launchSingleTop = true
+                        }
+                    }
+                }
+            )
+        }
 
         composable(Routes.PRODUCT_LIST) {
             ManageProductsScreen(

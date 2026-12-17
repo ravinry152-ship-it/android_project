@@ -786,23 +786,23 @@ private fun PopularItemCard(
 
                 Spacer(modifier = Modifier.width(6.dp))
 
-                Surface(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .clickable(onClick = onAddToCart),
-                    shape = CircleShape,
-                    color = SoftChipCircleBg
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Outlined.AddShoppingCart,
-                            contentDescription = "Add ${item.name} to cart",
-                            tint = Color(0xFF232724),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
+//                Surface(
+//                    modifier = Modifier
+//                        .size(40.dp)
+//                        .clip(CircleShape)
+//                        .clickable(onClick = onAddToCart),
+//                    shape = CircleShape,
+//                    color = SoftChipCircleBg
+//                ) {
+//                    Box(contentAlignment = Alignment.Center) {
+////                        Icon(
+////                            imageVector = Icons.Outlined.AddShoppingCart,
+////                            contentDescription = "Add ${item.name} to cart",
+////                            tint = Color(0xFF232724),
+////                            modifier = Modifier.size(20.dp)
+////                        )
+//                    }
+//                }
             }
         }
     }

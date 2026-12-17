@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -52,15 +53,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -71,7 +72,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.farmerdegital.R
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
 
@@ -112,16 +112,50 @@ fun WelcomeScreen(
     val scope = rememberCoroutineScope()
     val isLastPage = pagerState.currentPage == welcomePages.lastIndex
 
-    // Subtle floating animation for full banner/card image
     val infiniteTransition = rememberInfiniteTransition(label = "welcomeAmbient")
-    val floatOffsetY by infiniteTransition.animateFloat(
-        initialValue = -5f,
-        targetValue = 5f,
+
+    // Slow Ken Burns zoom inside image frame (no vertical bounce)
+    val kenBurnsScale by infiniteTransition.animateFloat(
+        initialValue = 1.08f,
+        targetValue = 1.18f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2200, easing = FastOutSlowInEasing),
+            animation = tween(durationMillis = 5500, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
-        label = "floatOffsetY"
+        label = "kenBurnsScale"
+    )
+
+    // Gentle horizontal pan inside image frame
+    val kenBurnsPanX by infiniteTransition.animateFloat(
+        initialValue = -18f,
+        targetValue = 18f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 6000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "kenBurnsPanX"
+    )
+
+    // Soft breathing glow behind image card
+    val glowAlpha by infiniteTransition.animateFloat(
+        initialValue = 0.22f,
+        targetValue = 0.42f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2600, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "glowAlpha"
+    )
+
+    // Subtle sheen sweep across primary button
+    val sheenProgress by infiniteTransition.animateFloat(
+        initialValue = -0.6f,
+        targetValue = 1.6f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 3200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "sheenProgress"
     )
 
     val backgroundBrush = Brush.verticalGradient(
@@ -139,6 +173,23 @@ fun WelcomeScreen(
             .statusBarsPadding()
             .navigationBarsPadding()
     ) {
+        // Decorative ambient light orbs in background
+        Box(
+            modifier = Modifier
+                .size(260.dp)
+                .offset(x = (-60).dp, y = 80.dp)
+                .blur(70.dp)
+                .background(Color(0xFF2E7D32).copy(alpha = glowAlpha), CircleShape)
+        )
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .size(220.dp)
+                .offset(x = 60.dp, y = (-90).dp)
+                .blur(75.dp)
+                .background(Color(0xFF9CCC65).copy(alpha = glowAlpha * 0.45f), CircleShape)
+        )
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -168,7 +219,7 @@ fun WelcomeScreen(
                 ) {
                     Text(
                         text = "រំលង",
-                        color = Color.White.copy(alpha = 0.8f),
+                        color = Color.White.copy(alpha = 0.85f),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier
@@ -187,187 +238,184 @@ fun WelcomeScreen(
                     .fillMaxWidth()
             ) { pageIndex ->
                 val page = welcomePages[pageIndex]
-                val pageOffset = (
-                        (pagerState.currentPage - pageIndex) + pagerState.currentPageOffsetFraction
-                        ).absoluteValue
+                val pageOffsetSigned = (pagerState.currentPage - pageIndex) + pagerState.currentPageOffsetFraction
+                val pageOffsetAbs = pageOffsetSigned.absoluteValue
 
-                val scale = (1f - (pageOffset * 0.12f)).coerceIn(0.88f, 1f)
-                val alpha = (1f - (pageOffset * 0.35f)).coerceIn(0.6f, 1f)
-
-                // Staggered entrance when page becomes active
-                var showBadge by remember(pageIndex) { mutableStateOf(false) }
-                var showTitle by remember(pageIndex) { mutableStateOf(false) }
-                var showDesc by remember(pageIndex) { mutableStateOf(false) }
-
-                LaunchedEffect(pagerState.currentPage, pageIndex) {
-                    if (pagerState.currentPage == pageIndex) {
-                        showBadge = false
-                        showTitle = false
-                        showDesc = false
-                        delay(60)
-                        showBadge = true
-                        delay(90)
-                        showTitle = true
-                        delay(110)
-                        showDesc = true
-                    } else {
-                        showBadge = true
-                        showTitle = true
-                        showDesc = true
-                    }
-                }
-
-                val badgeAlpha by animateFloatAsState(
-                    targetValue = if (showBadge) 1f else 0f,
-                    animationSpec = tween(350),
-                    label = "badgeAlpha"
-                )
-                val badgeOffset by animateDpAsState(
-                    targetValue = if (showBadge) 0.dp else 16.dp,
-                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                    label = "badgeOffset"
-                )
-
-                val titleAlpha by animateFloatAsState(
-                    targetValue = if (showTitle) 1f else 0f,
-                    animationSpec = tween(400),
-                    label = "titleAlpha"
-                )
-                val titleOffset by animateDpAsState(
-                    targetValue = if (showTitle) 0.dp else 22.dp,
-                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                    label = "titleOffset"
-                )
-
-                val descAlpha by animateFloatAsState(
-                    targetValue = if (showDesc) 1f else 0f,
-                    animationSpec = tween(450),
-                    label = "descAlpha"
-                )
-                val descOffset by animateDpAsState(
-                    targetValue = if (showDesc) 0.dp else 26.dp,
-                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                    label = "descOffset"
-                )
+                val cardScale = (1f - (pageOffsetAbs * 0.10f)).coerceIn(0.90f, 1f)
+                val cardAlpha = (1f - (pageOffsetAbs * 0.35f)).coerceIn(0.65f, 1f)
+                val tiltY = (pageOffsetSigned * -8f).coerceIn(-10f, 10f)
+                val swipeParallaxX = (pageOffsetSigned * 80f).coerceIn(-110f, 110f)
 
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
-                            scaleX = scale
-                            scaleY = scale
-                            this.alpha = alpha
+                            scaleX = cardScale
+                            scaleY = cardScale
+                            alpha = cardAlpha
+                            rotationY = tiltY
+                            cameraDistance = 12f * density
                         },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    // Full rectangular / rounded card image (not circular)
                     val cardShape = RoundedCornerShape(24.dp)
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(215.dp)
-                            .offset(y = floatOffsetY.dp)
-                            .clip(cardShape)
-                            .background(Color(0xFF134E22).copy(alpha = 0.5f))
-                            .border(
-                                width = 1.5.dp,
-                                color = Color(0xFFD4E157).copy(alpha = 0.45f),
-                                shape = cardShape
-                            )
-                    ) {
-                        Image(
-                            painter = painterResource(id = page.imageRes),
-                            contentDescription = page.title,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
-                        )
 
-                        // Bottom gradient blend so image melts smoothly into dark green theme
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        // Soft lime glow behind the image card
                         Box(
                             modifier = Modifier
-                                .fillMaxSize()
+                                .fillMaxWidth(0.88f)
+                                .height(190.dp)
+                                .offset(y = 14.dp)
+                                .blur(28.dp)
                                 .background(
-                                    Brush.verticalGradient(
-                                        0.0f to Color.Transparent,
-                                        0.65f to Color(0xFF0A2E14).copy(alpha = 0.25f),
-                                        1.0f to Color(0xFF061A0B).copy(alpha = 0.78f)
-                                    )
+                                    Color(0xFFD4E157).copy(alpha = glowAlpha * 0.55f),
+                                    cardShape
                                 )
                         )
+
+                        // Image card with Ken Burns motion + swipe parallax
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(215.dp)
+                                .clip(cardShape)
+                                .background(Color(0xFF134E22).copy(alpha = 0.5f))
+                                .border(
+                                    width = 1.5.dp,
+                                    color = Color(0xFFD4E157).copy(alpha = 0.5f),
+                                    shape = cardShape
+                                )
+                        ) {
+                            Image(
+                                painter = painterResource(id = page.imageRes),
+                                contentDescription = page.title,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .graphicsLayer {
+                                        translationX = swipeParallaxX + kenBurnsPanX
+                                        scaleX = kenBurnsScale
+                                        scaleY = kenBurnsScale
+                                    }
+                            )
+
+                            // Bottom gradient blend into dark green theme
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.verticalGradient(
+                                            0.0f to Color.Transparent,
+                                            0.62f to Color(0xFF0A2E14).copy(alpha = 0.25f),
+                                            1.0f to Color(0xFF061A0B).copy(alpha = 0.80f)
+                                        )
+                                    )
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(24.dp))
 
-                    // Badge pill
-                    Box(
-                        modifier = Modifier
-                            .offset(y = badgeOffset)
-                            .graphicsLayer { this.alpha = badgeAlpha }
-                            .clip(CircleShape)
-                            .background(Color(0xFF1B5E20).copy(alpha = 0.75f))
-                            .border(1.dp, Color(0xFFD4E157).copy(alpha = 0.5f), CircleShape)
-                            .padding(horizontal = 14.dp, vertical = 6.dp)
-                    ) {
-                        Text(
-                            text = page.badge,
-                            color = Color(0xFFD4E157),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
+                    // Animated Badge
+                    AnimatedContent(
+                        targetState = page.badge,
+                        transitionSpec = {
+                            (fadeIn(tween(260)) + slideInVertically { it / 2 }) togetherWith
+                                    (fadeOut(tween(180)) + slideOutVertically { -it / 2 })
+                        },
+                        label = "badgeAnim"
+                    ) { badgeText ->
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(Color(0xFF1B5E20).copy(alpha = 0.78f))
+                                .border(1.dp, Color(0xFFD4E157).copy(alpha = 0.5f), CircleShape)
+                                .padding(horizontal = 14.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = badgeText,
+                                color = Color(0xFFD4E157),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // Title
-                    Text(
-                        text = page.title,
-                        color = Color.White,
-                        fontSize = 27.sp,
-                        lineHeight = 37.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .offset(y = titleOffset)
-                            .graphicsLayer { this.alpha = titleAlpha }
-                    )
+                    // Animated Title
+                    AnimatedContent(
+                        targetState = page.title,
+                        transitionSpec = {
+                            (fadeIn(tween(320, delayMillis = 60)) + slideInVertically { it / 3 }) togetherWith
+                                    (fadeOut(tween(200)) + slideOutVertically { -it / 3 })
+                        },
+                        label = "titleAnim"
+                    ) { titleText ->
+                        Text(
+                            text = titleText,
+                            color = Color.White,
+                            fontSize = 27.sp,
+                            lineHeight = 37.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            textAlign = TextAlign.Center
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    // Description
-                    Text(
-                        text = page.description,
-                        color = Color(0xFFE8F5E9).copy(alpha = 0.88f),
-                        fontSize = 15.sp,
-                        lineHeight = 23.sp,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .padding(horizontal = 6.dp)
-                            .offset(y = descOffset)
-                            .graphicsLayer { this.alpha = descAlpha }
-                    )
+                    // Animated Description
+                    AnimatedContent(
+                        targetState = page.description,
+                        transitionSpec = {
+                            (fadeIn(tween(360, delayMillis = 120)) + slideInVertically { it / 4 }) togetherWith
+                                    (fadeOut(tween(220)) + slideOutVertically { -it / 4 })
+                        },
+                        label = "descAnim"
+                    ) { descText ->
+                        Text(
+                            text = descText,
+                            color = Color(0xFFE8F5E9).copy(alpha = 0.88f),
+                            fontSize = 15.sp,
+                            lineHeight = 23.sp,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 6.dp)
+                        )
+                    }
                 }
             }
 
-            // Page indicators
+            // Smooth continuous page indicators
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(vertical = 20.dp)
             ) {
                 repeat(welcomePages.size) { index ->
-                    val isSelected = pagerState.currentPage == index
+                    val currentPos = pagerState.currentPage + pagerState.currentPageOffsetFraction
+                    val proximity = (1f - (currentPos - index).absoluteValue).coerceIn(0f, 1f)
+
                     val indicatorWidth by animateDpAsState(
-                        targetValue = if (isSelected) 28.dp else 8.dp,
+                        targetValue = (8.dp + (22.dp * proximity)),
                         animationSpec = spring(
                             dampingRatio = Spring.DampingRatioMediumBouncy,
                             stiffness = Spring.StiffnessMediumLow
                         ),
                         label = "indicatorWidth"
                     )
+
                     val indicatorColor by animateColorAsState(
-                        targetValue = if (isSelected) Color(0xFFD4E157) else Color.White.copy(alpha = 0.3f),
-                        animationSpec = tween(300),
+                        targetValue = if (proximity > 0.5f) {
+                            Color(0xFFD4E157)
+                        } else {
+                            Color.White.copy(alpha = 0.28f + (0.35f * proximity))
+                        },
+                        animationSpec = tween(220),
                         label = "indicatorColor"
                     )
 
@@ -386,7 +434,7 @@ fun WelcomeScreen(
                 }
             }
 
-            // Bottom action buttons with press scale animation
+            // Bottom action buttons with press scale & sheen effect
             val nextInteraction = remember { MutableInteractionSource() }
             val isNextPressed by nextInteraction.collectIsPressedAsState()
             val nextScale by animateFloatAsState(
@@ -465,6 +513,21 @@ fun WelcomeScreen(
                         .graphicsLayer {
                             scaleX = primaryScale
                             scaleY = primaryScale
+                        }
+                        .drawWithContent {
+                            drawContent()
+                            val startX = size.width * sheenProgress
+                            drawRect(
+                                brush = Brush.linearGradient(
+                                    colors = listOf(
+                                        Color.Transparent,
+                                        Color.White.copy(alpha = 0.35f),
+                                        Color.Transparent
+                                    ),
+                                    start = Offset(startX - 90f, 0f),
+                                    end = Offset(startX + 90f, size.height)
+                                )
+                            )
                         }
                 ) {
                     AnimatedContent(

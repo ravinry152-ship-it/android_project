@@ -23,6 +23,10 @@ class ProductRepository {
         productApi.getMyProduct()
     }
 
+    suspend fun getProductById(id: Int): Result<Product> = runCatching {
+        productApi.getProductById(id)
+    }
+
     // POST
     suspend fun postProduct(product: Product): Result<Response<Product>> {
         return try {

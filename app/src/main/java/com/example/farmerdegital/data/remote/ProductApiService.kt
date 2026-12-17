@@ -15,6 +15,11 @@ interface ProductApiService {
     @GET("my-product/")
     suspend fun getMyProduct(): List<Product>
 
+    @GET("product/{id}/")
+    suspend fun getProductById(
+        @Path("id") id: Int
+    ): Product
+
     @POST("product/")
     suspend fun postProduct(
         @Body product: Product

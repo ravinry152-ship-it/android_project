@@ -432,7 +432,11 @@ fun HomeScreen(
                                     ListingGridCard(
                                         listing = listing,
                                         modifier = Modifier.weight(1f),
-                                        onClick = onNavigateToProduct
+                                        onClick = {
+                                            navController.navigate(Routes.detailProduct(listing.id)) {
+                                                launchSingleTop = true
+                                            }
+                                        }
                                     )
                                 }
                                 if (rowItems.size == 1) {
@@ -447,7 +451,11 @@ fun HomeScreen(
                             ListingRowCard(
                                 listing = listing,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                                onClick = onNavigateToProduct
+                                onClick = {
+                                    navController.navigate(Routes.detailProduct(listing.id)) {
+                                        launchSingleTop = true
+                                    }
+                                }
                             )
                         }
                     }
