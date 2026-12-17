@@ -68,4 +68,8 @@ object RetrofitClient {
     val productApi: ProductApiService by lazy {
         retrofit.create(ProductApiService::class.java)
     }
+
+    val farmerApi: FarmerApiService by lazy {
+        retrofit.create(FarmerApiService::class.java)
+    }
 }

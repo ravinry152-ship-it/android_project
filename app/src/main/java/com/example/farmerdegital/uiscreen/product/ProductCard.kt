@@ -40,6 +40,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -48,11 +49,15 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,8 +75,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.farmerdegital.R
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.math.BigDecimal
-import java.util.Locale
 
 private val MintSearchBg = Color(0xFFF4FBF6)
 private val SoftCardBg = Color(0xFFFAF9F6)
@@ -101,7 +107,6 @@ data class PopularMarketItem(
 )
 
 private val defaultCategories = listOf(
-
     MarketCategoryItem(
         id = "1",
         title = "ទាំងអស់",
@@ -177,6 +182,7 @@ private val defaultPopularItems = listOf(
     )
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MarKetScreen(
     fallbackItems: List<PopularMarketItem> = defaultPopularItems,
@@ -189,11 +195,23 @@ fun MarKetScreen(
     productViewModel: ProductViewModel = viewModel()
 ) {
     val uiState by productViewModel.uiState.collectAsState()
+    val coroutineScope = rememberCoroutineScope()
 
     var searchQuery by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf<String?>(null) }
     var showAllItems by remember { mutableStateOf(true) }
     var favorites by remember { mutableStateOf(setOf<String>()) }
+    var isRefreshing by remember { mutableStateOf(false) }
+    val pullRefreshState = rememberPullToRefreshState()
+
+    val onRefresh: () -> Unit = {
+        coroutineScope.launch {
+            isRefreshing = true
+            productViewModel.loadProducts()
+            delay(350L)
+            isRefreshing = false
+        }
+    }
 
     // បំប្លែងទិន្នន័យពី Django Product model ទៅជា PopularMarketItem សម្រាប់ Card
     val apiItems = remember(uiState.products) {
@@ -234,158 +252,174 @@ fun MarKetScreen(
 
     val visibleItems = if (showAllItems) filteredItems else filteredItems.take(4)
 
-    Column(
+    PullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = onRefresh,
+        state = pullRefreshState,
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF7F9F8))
-            .verticalScroll(rememberScrollState())
+            .background(Color(0xFFF7F9F8)),
+        indicator = {
+            PullToRefreshDefaults.Indicator(
+                state = pullRefreshState,
+                isRefreshing = isRefreshing,
+                color = AccentGreen,
+                containerColor = Color.White,
+                modifier = Modifier.align(Alignment.TopCenter)
+            )
+        }
     ) {
-        // AppBar ទំនើបមាន Rounded Bottom Corners + Gradient + Search + Category Image Chips
-        MarketTopAppBar(
-            searchQuery = searchQuery,
-            onSearchQueryChange = { searchQuery = it },
-            onBackToHome = onBackToHome,
-            onFilterClick = onFilterClick,
-            categories = categories,
-            selectedCategory = selectedCategory,
-            onSelectCategory = { filterKey ->
-                selectedCategory = if (selectedCategory == filterKey) null else filterKey
-            }
-        )
-
-        // Section Header: ទំនិញថ្មីៗ + ចំនួន + ប៊ូតុងមើលបន្ថែម / បង្ហាញតិច
-        Row(
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "ទំនិញថ្មីៗ",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF17211B)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
+            // AppBar ទំនើបមាន Rounded Bottom Corners + Gradient + Search + Category Image Chips
+            MarketTopAppBar(
+                searchQuery = searchQuery,
+                onSearchQueryChange = { searchQuery = it },
+                onBackToHome = onBackToHome,
+                onFilterClick = onFilterClick,
+                categories = categories,
+                selectedCategory = selectedCategory,
+                onSelectCategory = { filterKey ->
+                    selectedCategory = if (selectedCategory == filterKey) null else filterKey
+                }
+            )
 
-            }
+            // Section Header: ទំនិញថ្មីៗ + ចំនួន + ប៊ូតុងមើលបន្ថែម / បង្ហាញតិច
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "ទំនិញថ្មីៗ",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF17211B)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                }
 
-            if (filteredItems.size > 4) {
-                Text(
-                    text = if (showAllItems) "បង្ហាញតិច" else "មើលបន្ថែម (${filteredItems.size})",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AccentGreen,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable {
-                            showAllItems = !showAllItems
-                            onSeeAllClick()
-                        }
-                        .padding(horizontal = 6.dp, vertical = 4.dp)
-                )
-            }
-        }
-
-        // Loading / Error / 2-Column Items Grid
-        when {
-            uiState.isLoading && sourceItems.isEmpty() -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 40.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(color = AccentGreen)
+                if (filteredItems.size > 4) {
+                    Text(
+                        text = if (showAllItems) "បង្ហាញតិច" else "មើលបន្ថែម (${filteredItems.size})",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = AccentGreen,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable {
+                                showAllItems = !showAllItems
+                                onSeeAllClick()
+                            }
+                            .padding(horizontal = 6.dp, vertical = 4.dp)
+                    )
                 }
             }
 
-            uiState.errorMessage != null && sourceItems.isEmpty() -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = uiState.errorMessage ?: "មិនអាចទាញទិន្នន័យបានទេ",
-                        color = Color(0xFFC62828),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Button(
-                        onClick = { productViewModel.loadProducts() },
-                        colors = ButtonDefaults.buttonColors(containerColor = AccentGreen)
+            // Loading / Error / 2-Column Items Grid
+            when {
+                uiState.isLoading && !isRefreshing && sourceItems.isEmpty() -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 40.dp),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Text("ព្យាយាមម្តងទៀត")
+                        CircularProgressIndicator(color = AccentGreen)
                     }
                 }
-            }
 
-            visibleItems.isEmpty() -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 36.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "រកមិនឃើញទំនិញទេ",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFF6E7771)
-                    )
-                    if (selectedCategory != null || searchQuery.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        OutlinedButton(
-                            onClick = {
-                                selectedCategory = null
-                                searchQuery = ""
-                            }
+                uiState.errorMessage != null && !isRefreshing && sourceItems.isEmpty() -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = uiState.errorMessage ?: "មិនអាចទាញទិន្នន័យបានទេ",
+                            color = Color(0xFFC62828),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Button(
+                            onClick = { productViewModel.loadProducts() },
+                            colors = ButtonDefaults.buttonColors(containerColor = AccentGreen)
                         ) {
-                            Text("សម្អាត filter")
+                            Text("ព្យាយាមម្តងទៀត")
+                        }
+                    }
+                }
+
+                visibleItems.isEmpty() -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 36.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "រកមិនឃើញទំនិញទេ",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color(0xFF6E7771)
+                        )
+                        if (selectedCategory != null || searchQuery.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            OutlinedButton(
+                                onClick = {
+                                    selectedCategory = null
+                                    searchQuery = ""
+                                }
+                            ) {
+                                Text("សម្អាត filter")
+                            }
+                        }
+                    }
+                }
+
+                else -> {
+                    val rows = visibleItems.chunked(2)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        rows.forEach { rowItems ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                            ) {
+                                rowItems.forEach { item ->
+                                    val isFav = item.id in favorites
+                                    PopularItemCard(
+                                        item = item,
+                                        isFavorite = isFav,
+                                        onToggleFavorite = {
+                                            favorites = if (isFav) favorites - item.id else favorites + item.id
+                                        },
+                                        onClick = { onItemClick(item) },
+                                        onAddToCart = { onAddToCart(item) },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                                if (rowItems.size == 1) {
+                                    Spacer(modifier = Modifier.weight(1f))
+                                }
+                            }
                         }
                     }
                 }
             }
 
-            else -> {
-                val rows = visibleItems.chunked(2)
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    rows.forEach { rowItems ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp)
-                        ) {
-                            rowItems.forEach { item ->
-                                val isFav = item.id in favorites
-                                PopularItemCard(
-                                    item = item,
-                                    isFavorite = isFav,
-                                    onToggleFavorite = {
-                                        favorites = if (isFav) favorites - item.id else favorites + item.id
-                                    },
-                                    onClick = { onItemClick(item) },
-                                    onAddToCart = { onAddToCart(item) },
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                            if (rowItems.size == 1) {
-                                Spacer(modifier = Modifier.weight(1f))
-                            }
-                        }
-                    }
-                }
-            }
+            Spacer(modifier = Modifier.height(28.dp))
         }
-
-        Spacer(modifier = Modifier.height(28.dp))
     }
 }
 

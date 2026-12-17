@@ -22,5 +22,14 @@ data class Product(
     @SerializedName("farmer_id")
     val farmerId: Int,
 
-    val category: Int
+    @SerializedName("store_name")
+    val storeName: String? = null,
+
+    val category: Int,
+
+    @SerializedName("location")
+    val location: String,
+
+    @SerializedName("phone_number")
+    val phoneNumber: String
 )

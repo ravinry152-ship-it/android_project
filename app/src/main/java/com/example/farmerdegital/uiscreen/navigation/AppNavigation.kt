@@ -29,8 +29,8 @@ import com.example.farmerdegital.uiscreen.auth.SignupScreen
 import com.example.farmerdegital.uiscreen.detailproduct.ProductDetailScreen
 import com.example.farmerdegital.uiscreen.homescreen.HomeScreen
 import com.example.farmerdegital.uiscreen.product.MarKetScreen
-import com.example.farmerdegital.uiscreen.productlist.PostProduct
-import com.example.farmerdegital.uiscreen.productlist.ProductList
+import com.example.farmerdegital.uiscreen.productlist.ManageProductsScreen
+import com.example.farmerdegital.uiscreen.productlist.PostProductScreen
 import com.example.farmerdegital.uiscreen.store.StoreName
 import com.example.farmerdegital.uiscreen.welcomescreen.WelcomeScreen
 import kotlinx.coroutines.launch
@@ -229,7 +229,7 @@ fun AppNavigation() {
 //        }
 
         composable(Routes.PRODUCT_LIST) {
-            ProductList(
+            ManageProductsScreen(
                 onNavigateBack = {
                     if (!navController.popBackStack(Routes.HOME, inclusive = false)) {
                         navController.navigate(Routes.HOME) {
@@ -242,10 +242,17 @@ fun AppNavigation() {
 
 
         composable(Routes.POST_PRODUCT) {
-            PostProduct (
+            PostProductScreen(
                 onNavigateBack = {
                     if (!navController.popBackStack(Routes.HOME, inclusive = false)) {
                         navController.navigate(Routes.HOME) {
+                            launchSingleTop = true
+                        }
+                    }
+                },
+                onPostSuccess = {
+                    if (!navController.popBackStack(Routes.PRODUCT_LIST, inclusive = false)) {
+                        navController.navigate(Routes.PRODUCT_LIST) {
                             launchSingleTop = true
                         }
                     }

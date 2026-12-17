@@ -1,6 +1,8 @@
 package com.example.farmerdegital.uiscreen.productlist
 
+import android.content.Context
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,14 +28,20 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AddPhotoAlternate
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
@@ -44,6 +53,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,30 +64,41 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.example.farmerdegital.data.models.Product
+import com.example.farmerdegital.uiscreen.product.ProductViewModel
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.asRequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.File
+import java.io.FileOutputStream
 
-// Color Palette matching Farmer Digital
 private val FarmGreenPrimary = Color(0xFF1E7E48)
+private val FarmGreenDark = Color(0xFF145A32)
 private val FarmGreenLight = Color(0xFFE8F5EE)
-private val FarmCoralCta = Color(0xFFE5484D)
-private val BackgroundSoft = Color(0xFFF6F7F9)
-private val TextPrimary = Color(0xFF1A1D1A)
-private val TextSecondary = Color(0xFF64748B)
-private val BorderLight = Color(0xFFE2E8F0)
+private val FarmCoralCta = Color(0xFFDC2626)
+private val BackgroundSoft = Color(0xFFF4F6F8)
+private val TextPrimary = Color(0xFF111827)
+private val TextSecondary = Color(0xFF6B7280)
+private val BorderLight = Color(0xFFE5E7EB)
 
 data class NewProductPost(
+    val category: String = "ស្រូវ អង្ករ",
     val productName: String,
     val productPrice: String,
+    val productDescription: String = "",
+    val location: String = "",
     val quantity: String,
-    val unit: String = "kg",
-    val category: String = "ស្រូវ អង្ករ",
-    val description: String = "",
+    val phoneNumber: String = "",
     val imageUri: String? = null
 )
 
@@ -88,23 +110,158 @@ private val suggestedCategories = listOf(
     "កសិផលផ្សេងៗ"
 )
 
+private fun categoryToId(category: String): Int {
+    val trimmed = category.trim()
+    trimmed.toIntOrNull()?.let { return it }
+    val index = suggestedCategories.indexOfFirst { it == trimmed }
+    return if (index >= 0) index + 1 else 1
+}
+
+fun NewProductPost.toProduct(
+    farmerId: Int = 1 // កែទៅជា Farmer ID ពិតដែលមានក្នុង DB[cite: 2]
+): Product {
+    return Product(
+        id = 0,
+        productName = productName,
+        productPrice = productPrice,
+        productDescription = productDescription,
+        quantity = quantity.toIntOrNull() ?: 0,
+        productImage = imageUri,
+        farmerId = farmerId,
+        category = categoryToId(category),
+        location = location,
+        phoneNumber = phoneNumber
+    )
+}
+
+@Composable
+fun PostProductScreen(
+    viewModel: ProductViewModel = viewModel(),
+    storeName: String = "ហាងរបស់ខ្ញុំ",
+    farmerId: Int? = 1, // កែទៅជា Farmer ID ពិតដែលមានក្នុង DB[cite: 2]
+    defaultLocation: String = "",
+    categories: List<String> = suggestedCategories,
+    onNavigateBack: () -> Unit = {},
+    onPostSuccess: () -> Unit = {}
+) {
+    val context = LocalContext.current
+    val uiState by viewModel.uiState.collectAsState()
+
+    LaunchedEffect(uiState.actionMessage, uiState.error) {
+        uiState.actionMessage?.let { message ->
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            viewModel.clearMessages()
+            onPostSuccess()
+        }
+        uiState.error?.let { errorMsg ->
+            Toast.makeText(context, errorMsg, Toast.LENGTH_LONG).show()
+            viewModel.clearMessages()
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        PostProduct(
+            storeName = storeName,
+            farmerId = farmerId,
+            defaultLocation = defaultLocation,
+            categories = categories,
+            isSubmitting = uiState.isLoading,
+            onNavigateBack = onNavigateBack,
+            onPostSubmit = { newPost ->
+                val imagePart = uriToMultipartPart(
+                    context = context,
+                    uriString = newPost.imageUri,
+                    partName = "product_image"
+                )
+                viewModel.addProductMultipart(
+                    productName = newPost.productName.toPlainRequestBody(),
+                    farmerId = (farmerId ?: 1).toString().toPlainRequestBody(),
+                    category = categoryToId(newPost.category).toString().toPlainRequestBody(),
+                    productPrice = newPost.productPrice.toPlainRequestBody(),
+                    productDescription = newPost.productDescription.toPlainRequestBody(),
+                    location = newPost.location.toPlainRequestBody(),
+                    phoneNumber = newPost.phoneNumber.toPlainRequestBody(),
+                    quantity = (newPost.quantity.toIntOrNull() ?: 0).toString().toPlainRequestBody(),
+                    productImage = imagePart
+                )
+            }
+        )
+
+        if (uiState.isLoading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.25f)),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = FarmGreenPrimary)
+            }
+        }
+    }
+}
+
+
+fun String.toPlainRequestBody(): RequestBody =
+    this.toRequestBody("text/plain".toMediaTypeOrNull())
+
+fun uriToMultipartPart(
+    context: Context,
+    uriString: String?,
+    partName: String = "product_image"
+): MultipartBody.Part? {
+    if (uriString.isNullOrBlank()) return null
+    return try {
+        val uri = Uri.parse(uriString)
+        val inputStream = context.contentResolver.openInputStream(uri) ?: return null
+        val mimeType = context.contentResolver.getType(uri) ?: "image/jpeg"
+        val ext = when {
+            mimeType.contains("png") -> ".png"
+            mimeType.contains("webp") -> ".webp"
+            else -> ".jpg"
+        }
+        val tempFile = File.createTempFile("upload_product_", ext, context.cacheDir)
+        FileOutputStream(tempFile).use { out ->
+            inputStream.copyTo(out)
+        }
+        inputStream.close()
+
+        val requestFile = tempFile.asRequestBody(mimeType.toMediaTypeOrNull())
+        MultipartBody.Part.createFormData(partName, tempFile.name, requestFile)
+    } catch (e: Exception) {
+        e.printStackTrace()
+        null
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PostProduct(
     storeName: String = "ហាងរបស់ខ្ញុំ",
+    farmerId: Int? = null,
+    defaultLocation: String = "",
+    categories: List<String> = suggestedCategories,
+    isSubmitting: Boolean = false,
     onNavigateBack: () -> Unit = {},
     onPostSubmit: (NewProductPost) -> Unit = {}
 ) {
+    val context = LocalContext.current
+    val categoryOptions = categories.ifEmpty { suggestedCategories }
+
     var productName by remember { mutableStateOf("") }
+    var category by remember { mutableStateOf(categoryOptions.first()) }
     var productPrice by remember { mutableStateOf("") }
+    var productDescription by remember { mutableStateOf("") }
+    var location by remember(defaultLocation) { mutableStateOf(defaultLocation) }
     var quantity by remember { mutableStateOf("") }
-    var unit by remember { mutableStateOf("kg") }
-    var category by remember { mutableStateOf("ស្រូវ អង្ករ") }
-    var description by remember { mutableStateOf("") }
+    var phoneNumber by remember { mutableStateOf("") }
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
 
+    var categoryMenuExpanded by remember { mutableStateOf(false) }
+
     var nameError by remember { mutableStateOf<String?>(null) }
+    var categoryError by remember { mutableStateOf<String?>(null) }
     var priceError by remember { mutableStateOf<String?>(null) }
+    var locationError by remember { mutableStateOf<String?>(null) }
     var quantityError by remember { mutableStateOf<String?>(null) }
 
     val imagePickerLauncher = rememberLauncherForActivityResult(
@@ -127,102 +284,131 @@ fun PostProduct(
     Scaffold(
         containerColor = BackgroundSoft,
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            text = "បង្ហោះទំនិញលក់",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
-                            color = TextPrimary
-                        )
-                        Text(
-                            text = storeName,
-                            fontSize = 12.sp,
-                            color = TextSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
-                            tint = TextPrimary
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White
+            Column {
+                TopAppBar(
+                    title = {
+                        Column {
+                            Text(
+                                text = "បង្ហោះទំនិញលក់",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp,
+                                color = TextPrimary
+                            )
+                            Text(
+                                text = if (farmerId != null) "$storeName • ID #$farmerId" else storeName,
+                                fontSize = 12.sp,
+                                color = TextSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onNavigateBack, enabled = !isSubmitting) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Back",
+                                tint = TextPrimary
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.White
+                    )
                 )
-            )
+                HorizontalDivider(thickness = 1.dp, color = BorderLight)
+            }
         },
         bottomBar = {
             Surface(
                 color = Color.White,
-                shadowElevation = 8.dp
+                shadowElevation = 6.dp
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = onNavigateBack,
+                Column(modifier = Modifier.navigationBarsPadding()) {
+                    HorizontalDivider(thickness = 1.dp, color = BorderLight)
+                    Row(
                         modifier = Modifier
-                            .weight(1f)
-                            .height(50.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, BorderLight)
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text(
-                            text = "បោះបង់",
-                            color = TextSecondary,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
+                        OutlinedButton(
+                            onClick = onNavigateBack,
+                            enabled = !isSubmitting,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(50.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, BorderLight)
+                        ) {
+                            Text(
+                                text = "បោះបង់",
+                                color = TextSecondary,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
 
-                    Button(
-                        onClick = {
-                            val trimmedName = productName.trim()
-                            val trimmedPrice = productPrice.trim()
-                            val trimmedQty = quantity.trim()
+                        Button(
+                            onClick = {
+                                val trimmedName = productName.trim()
+                                val trimmedCategory = category.trim()
+                                val trimmedPrice = productPrice.trim()
+                                val trimmedDescription = productDescription.trim()
+                                val trimmedLocation = location.trim()
+                                val trimmedQuantity = quantity.trim()
 
-                            nameError = if (trimmedName.isEmpty()) "សូមបញ្ចូលឈ្មោះទំនិញ" else null
-                            priceError = if (trimmedPrice.isEmpty()) "សូមបញ្ចូលតម្លៃ" else null
-                            quantityError = if (trimmedQty.isEmpty()) "សូមបញ្ចូលបរិមាណស្តុក" else null
+                                nameError = if (trimmedName.isEmpty()) "សូមបញ្ចូលឈ្មោះទំនិញ" else null
+                                categoryError = if (trimmedCategory.isEmpty()) "សូមជ្រើសរើសប្រភេទទំនិញ" else null
+                                priceError = if (trimmedPrice.isEmpty()) "សូមបញ្ចូលតម្លៃទំនិញ" else null
+                                locationError = if (trimmedLocation.isEmpty()) "សូមបញ្ចូលទីតាំង" else null
+                                quantityError = if (trimmedQuantity.isEmpty()) "សូមបញ្ចូលបរិមាណស្តុក" else null
 
-                            if (nameError == null && priceError == null && quantityError == null) {
+                                val hasError = listOfNotNull(
+                                    nameError,
+                                    categoryError,
+                                    priceError,
+                                    locationError,
+                                    quantityError
+                                ).isNotEmpty()
+
+                                if (hasError) {
+                                    Toast.makeText(
+                                        context,
+                                        "សូមបំពេញព័ត៌មានដែលត្រូវការឱ្យគ្រប់ជាមុនសិន",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    return@Button
+                                }
+
                                 onPostSubmit(
                                     NewProductPost(
+                                        category = trimmedCategory,
                                         productName = trimmedName,
                                         productPrice = trimmedPrice,
-                                        quantity = trimmedQty,
-                                        unit = unit.trim().ifBlank { "kg" },
-                                        category = category.trim().ifBlank { "កសិផលផ្សេងៗ" },
-                                        description = description.trim(),
+                                        productDescription = trimmedDescription,
+                                        location = trimmedLocation,
+                                        quantity = trimmedQuantity,
+                                        phoneNumber = phoneNumber.trim(),
                                         imageUri = selectedImageUri?.toString()
                                     )
                                 )
-                            }
-                        },
-                        modifier = Modifier
-                            .weight(1.4f)
-                            .height(50.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = FarmGreenPrimary,
-                            contentColor = Color.White
-                        )
-                    ) {
-                        Text(
-                            text = "បង្ហោះទំនិញ",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                            },
+                            enabled = !isSubmitting,
+                            modifier = Modifier
+                                .weight(1.4f)
+                                .height(50.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = FarmGreenPrimary,
+                                contentColor = Color.White
+                            )
+                        ) {
+                            Text(
+                                text = if (isSubmitting) "កំពុងបង្ហោះ..." else "បង្ហោះទំនិញ",
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                 }
             }
@@ -235,13 +421,13 @@ fun PostProduct(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // 1. Product Image Upload Card
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(18.dp),
                     colors = CardDefaults.cardColors(containerColor = Color.White),
-                    border = BorderStroke(1.dp, BorderLight)
+                    border = BorderStroke(1.dp, BorderLight),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Row(
@@ -250,7 +436,7 @@ fun PostProduct(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = "រូបភាពទំនិញ",
+                                text = "រូបភាពទំនិញ (product_image)",
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = TextPrimary
@@ -267,10 +453,12 @@ fun PostProduct(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(170.dp)
+                                .height(175.dp)
                                 .clip(RoundedCornerShape(14.dp))
                                 .background(FarmGreenLight)
-                                .clickable { imagePickerLauncher.launch("image/*") },
+                                .clickable(enabled = !isSubmitting) {
+                                    imagePickerLauncher.launch("image/*")
+                                },
                             contentAlignment = Alignment.Center
                         ) {
                             if (selectedImageUri != null) {
@@ -283,6 +471,7 @@ fun PostProduct(
 
                                 IconButton(
                                     onClick = { selectedImageUri = null },
+                                    enabled = !isSubmitting,
                                     modifier = Modifier
                                         .align(Alignment.TopEnd)
                                         .padding(8.dp)
@@ -318,7 +507,7 @@ fun PostProduct(
                                         text = "ចុចដើម្បីជ្រើសរើសរូបភាពទំនិញ",
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = FarmGreenPrimary
+                                        color = FarmGreenDark
                                     )
                                     Text(
                                         text = "JPG, PNG, WEBP",
@@ -332,13 +521,13 @@ fun PostProduct(
                 }
             }
 
-            // 2. Basic Product Info Card
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(18.dp),
                     colors = CardDefaults.cardColors(containerColor = Color.White),
-                    border = BorderStroke(1.dp, BorderLight)
+                    border = BorderStroke(1.dp, BorderLight),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(
                         modifier = Modifier.padding(14.dp),
@@ -357,7 +546,8 @@ fun PostProduct(
                                 productName = it
                                 nameError = null
                             },
-                            label = { Text("ឈ្មោះទំនិញ *") },
+                            enabled = !isSubmitting,
+                            label = { Text("ឈ្មោះទំនិញ (product_name) *") },
                             placeholder = { Text("ឧ. អង្ករផ្ការំដួល លេខ១") },
                             isError = nameError != null,
                             supportingText = {
@@ -371,6 +561,87 @@ fun PostProduct(
                             modifier = Modifier.fillMaxWidth()
                         )
 
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            OutlinedTextField(
+                                value = category,
+                                onValueChange = {
+                                    category = it
+                                    categoryError = null
+                                },
+                                enabled = !isSubmitting,
+                                label = { Text("ប្រភេទទំនិញ (category) *") },
+                                placeholder = { Text("ជ្រើសរើសប្រភេទ") },
+                                isError = categoryError != null,
+                                supportingText = {
+                                    if (categoryError != null) {
+                                        Text(categoryError!!, color = FarmCoralCta)
+                                    }
+                                },
+                                trailingIcon = {
+                                    IconButton(
+                                        onClick = { categoryMenuExpanded = true },
+                                        enabled = !isSubmitting
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.ArrowDropDown,
+                                            contentDescription = "Select Category",
+                                            tint = TextSecondary
+                                        )
+                                    }
+                                },
+                                singleLine = true,
+                                shape = RoundedCornerShape(12.dp),
+                                colors = fieldColors,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+
+                            DropdownMenu(
+                                expanded = categoryMenuExpanded,
+                                onDismissRequest = { categoryMenuExpanded = false },
+                                containerColor = Color.White
+                            ) {
+                                categoryOptions.forEach { option ->
+                                    DropdownMenuItem(
+                                        text = { Text(option, color = TextPrimary) },
+                                        onClick = {
+                                            category = option
+                                            categoryError = null
+                                            categoryMenuExpanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            categoryOptions.take(3).forEach { chipCategory ->
+                                val selected = category == chipCategory
+                                Surface(
+                                    shape = RoundedCornerShape(20.dp),
+                                    color = if (selected) FarmGreenPrimary else FarmGreenLight,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(20.dp))
+                                        .clickable(enabled = !isSubmitting) {
+                                            category = chipCategory
+                                            categoryError = null
+                                        }
+                                ) {
+                                    Text(
+                                        text = chipCategory,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = if (selected) Color.White else FarmGreenDark,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                    )
+                                }
+                            }
+                        }
+
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -381,8 +652,9 @@ fun PostProduct(
                                     productPrice = it
                                     priceError = null
                                 },
-                                label = { Text("តម្លៃ (៛) *") },
-                                placeholder = { Text("2800") },
+                                enabled = !isSubmitting,
+                                label = { Text("តម្លៃ (product_price) *") },
+                                placeholder = { Text("ឧ. 2800") },
                                 isError = priceError != null,
                                 supportingText = {
                                     if (priceError != null) {
@@ -402,8 +674,9 @@ fun PostProduct(
                                     quantity = it
                                     quantityError = null
                                 },
-                                label = { Text("បរិមាណស្តុក *") },
-                                placeholder = { Text("500") },
+                                enabled = !isSubmitting,
+                                label = { Text("បរិមាណ (quantity) *") },
+                                placeholder = { Text("ឧ. 500") },
                                 isError = quantityError != null,
                                 supportingText = {
                                     if (quantityError != null) {
@@ -418,67 +691,56 @@ fun PostProduct(
                             )
                         }
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            OutlinedTextField(
-                                value = category,
-                                onValueChange = { category = it },
-                                label = { Text("ប្រភេទទំនិញ") },
-                                placeholder = { Text("ស្រូវ អង្ករ") },
-                                singleLine = true,
-                                shape = RoundedCornerShape(12.dp),
-                                colors = fieldColors,
-                                modifier = Modifier.weight(1.35f)
-                            )
-
-                            OutlinedTextField(
-                                value = unit,
-                                onValueChange = { unit = it },
-                                label = { Text("ឯកតា") },
-                                placeholder = { Text("kg") },
-                                singleLine = true,
-                                shape = RoundedCornerShape(12.dp),
-                                colors = fieldColors,
-                                modifier = Modifier.weight(0.65f)
-                            )
-                        }
-
-                        // Quick Category Chips
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            suggestedCategories.take(3).forEach { chipCategory ->
-                                val selected = category == chipCategory
-                                Surface(
-                                    shape = RoundedCornerShape(20.dp),
-                                    color = if (selected) FarmGreenPrimary else FarmGreenLight,
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(20.dp))
-                                        .clickable { category = chipCategory }
-                                ) {
-                                    Text(
-                                        text = chipCategory,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Medium,
-                                        color = if (selected) Color.White else FarmGreenPrimary,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                                    )
+                        OutlinedTextField(
+                            value = location,
+                            onValueChange = {
+                                location = it
+                                locationError = null
+                            },
+                            enabled = !isSubmitting,
+                            label = { Text("ទីតាំង (location) *") },
+                            placeholder = { Text("ឧ. ខេត្តបាត់ដំបង / ភ្នំពេញ") },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.LocationOn,
+                                    contentDescription = null,
+                                    tint = FarmGreenPrimary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            },
+                            isError = locationError != null,
+                            supportingText = {
+                                if (locationError != null) {
+                                    Text(locationError!!, color = FarmCoralCta)
                                 }
-                            }
-                        }
+                            },
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
+                            colors = fieldColors,
+                            modifier = Modifier.fillMaxWidth()
+                        )
 
                         OutlinedTextField(
-                            value = description,
-                            onValueChange = { description = it },
-                            label = { Text("ព័ត៌មានបន្ថែម / ការពិពណ៌នា") },
+                            value = phoneNumber,
+                            onValueChange = { phoneNumber = it },
+                            enabled = !isSubmitting,
+                            label = { Text("លេខទូរស័ព្ទ (phone_number)") },
+                            placeholder = { Text("ឧ. 012345678") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
+                            colors = fieldColors,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        OutlinedTextField(
+                            value = productDescription,
+                            onValueChange = { productDescription = it },
+                            enabled = !isSubmitting,
+                            label = { Text("ការពិពណ៌នា (product_description)") },
                             placeholder = { Text("ឧ. គុណភាពល្អ ទើបប្រមូលផលថ្មីៗ មានសេវាដឹកជញ្ជូន...") },
                             minLines = 3,
-                            maxLines = 4,
+                            maxLines = 5,
                             shape = RoundedCornerShape(12.dp),
                             colors = fieldColors,
                             modifier = Modifier.fillMaxWidth()
@@ -487,13 +749,13 @@ fun PostProduct(
                 }
             }
 
-            // 3. Store Status Note Card
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
                     colors = CardDefaults.cardColors(containerColor = FarmGreenLight),
-                    border = BorderStroke(1.dp, FarmGreenPrimary.copy(alpha = 0.25f))
+                    border = BorderStroke(1.dp, FarmGreenPrimary.copy(alpha = 0.25f)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Row(
                         modifier = Modifier.padding(12.dp),
@@ -509,12 +771,16 @@ fun PostProduct(
                         Icon(
                             imageVector = Icons.Default.Storefront,
                             contentDescription = null,
-                            tint = FarmGreenPrimary,
+                            tint = FarmGreenDark,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "ទំនិញនឹងបង្ហាញជូនអ្នកទិញនៅក្រោមឈ្មោះ \"$storeName\"",
+                            text = if (farmerId != null) {
+                                "ទំនិញនឹងបង្ហាញក្រោម \"$storeName\" (farmer_id: $farmerId)"
+                            } else {
+                                "ទំនិញនឹងបង្ហាញជូនអ្នកទិញនៅក្រោមឈ្មោះ \"$storeName\""
+                            },
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
                             color = TextPrimary
@@ -524,10 +790,4 @@ fun PostProduct(
             }
         }
     }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun PostProductPreview() {
-    PostProduct(storeName = "ហាងស្រូវសុខា")
 }

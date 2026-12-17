@@ -45,7 +45,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
@@ -57,6 +56,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -171,6 +173,20 @@ fun HomeScreen(
 ) {
     val uiState by productViewModel.uiState.collectAsState()
 
+    //============================Pull Refresh state===================
+    val coroutineScope = rememberCoroutineScope()
+    var isRefreshing by remember { mutableStateOf(false) }
+    val pullRefreshState = rememberPullToRefreshState()
+
+    val onRefresh: () -> Unit = {
+        coroutineScope.launch {
+            isRefreshing = true
+            productViewModel.loadProducts()
+            delay(350L)
+            isRefreshing = false
+        }
+    }
+
     var searchQuery by remember { mutableStateOf("") }
     var isGridView by remember { mutableStateOf(true) }
     var selectedNavIndex by remember { mutableIntStateOf(0) }
@@ -189,7 +205,7 @@ fun HomeScreen(
                 id = product.id,
                 title = product.productName,
                 price = product.productPrice,
-                location = "Farmer #${product.farmerId}",
+                location = "New ",
                 conditionOrUnit = "ស្តុក: ${product.quantity}",
                 tagColor = FarmGreenPrimary,
                 accentBg = FarmGreenLight,
@@ -224,7 +240,7 @@ fun HomeScreen(
                     when (index) {
                         1 -> Unit // កំពុងនៅលើ HomeScreen
                         2 -> Unit
-                        3-> navController.navigate(Routes.POST_PRODUCT)
+                        3 -> navController.navigate(Routes.POST_PRODUCT)
                         4 -> Unit // TODO: Navigate ទៅ News / ព័ត៌មានថ្មីៗ
                         5 -> navController.navigate(Routes.PROFILE) {
                             launchSingleTop = true
@@ -235,187 +251,205 @@ fun HomeScreen(
             )
         }
     ) { innerPadding ->
-        LazyColumn(
+        //============================Pull Refresh Box===================
+        PullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = onRefresh,
+            state = pullRefreshState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = PaddingValues(bottom = 28.dp)
-        ) {
-            item {
-                PromoBannerSection(onLearnMoreClick = onNavigateToProduct)
-            }
-
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "ទិញទំនិញ និង លក់ទំនិញ",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
-                    )
-                    IconButton(
-                        onClick = { isGridView = !isGridView },
-                        modifier = Modifier.size(32.dp)
-                    ) {
-                        Icon(
-                            imageVector = if (isGridView) Icons.AutoMirrored.Filled.ViewList else Icons.Default.GridView,
-                            contentDescription = "Toggle View",
-                            tint = TextSecondary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-            }
-//=================================Category   ==================================================
-            item {
-                TopFourCategoriesSection(
-                    selectedCategoryId = selectedCategoryId,
-                    onSelectCategory = { category ->
-                        selectedCategoryId = category.id
-                        when (category.id) {
-                            "buy" -> onBuyClick?.invoke() ?: navController.navigate(Routes.PRODUCT_ALL) {
-                                launchSingleTop = true
-
-                            }
-                            "sale" -> onListingClick?.invoke() ?: navController.navigate(Routes.PRODUCT_LIST)
-                            "commodity_price" -> onIncomeExpenseClick?.invoke()
-                            "traders_price" -> onMyShopClick?.invoke() ?: navController.navigate(
-                                Routes.STORE_NAME)
-                        }
-                    }
+            indicator = {
+                PullToRefreshDefaults.Indicator(
+                    state = pullRefreshState,
+                    isRefreshing = isRefreshing,
+                    color = FarmGreenPrimary,
+                    containerColor = Color.White,
+                    modifier = Modifier.align(Alignment.TopCenter)
                 )
             }
+        ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 28.dp)
+            ) {
+                item {
+                    PromoBannerSection(onLearnMoreClick = onNavigateToProduct)
+                }
 
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "ទំនិញថ្មីៗ",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
-                    )
-                    TextButton(
-                        onClick = {
-                            navController.navigate(Routes.PRODUCT_ALL) {
-                                launchSingleTop = true
-                            }
-                        }
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "ទាំងអស់",
-                            fontSize = 12.sp,
+                            text = "ទិញទំនិញ និង លក់ទំនិញ",
+                            fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
-                            color = TextSecondary
+                            color = TextPrimary
                         )
-                    }
-                }
-            }
-
-            when {
-                uiState.isLoading -> {
-                    item {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(36.dp),
-                            contentAlignment = Alignment.Center
+                        IconButton(
+                            onClick = { isGridView = !isGridView },
+                            modifier = Modifier.size(32.dp)
                         ) {
-                            CircularProgressIndicator(color = FarmGreenPrimary)
+                            Icon(
+                                imageVector = if (isGridView) Icons.AutoMirrored.Filled.ViewList else Icons.Default.GridView,
+                                contentDescription = "Toggle View",
+                                tint = TextSecondary,
+                                modifier = Modifier.size(20.dp)
+                            )
                         }
                     }
                 }
 
-                uiState.error != null -> {
-                    item {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = "មិនអាចទាញយកទិន្នន័យបានទេ",
-                                color = TextPrimary,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = uiState.error ?: "Unknown error",
-                                color = TextSecondary,
-                                fontSize = 12.sp,
-                                textAlign = TextAlign.Center
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Button(
-                                onClick = { productViewModel.loadProducts() },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = FarmGreenPrimary
+                //=================================Category==================================================
+                item {
+                    TopFourCategoriesSection(
+                        selectedCategoryId = selectedCategoryId,
+                        onSelectCategory = { category ->
+                            selectedCategoryId = category.id
+                            when (category.id) {
+                                "buy" -> onBuyClick?.invoke() ?: navController.navigate(Routes.PRODUCT_ALL) {
+                                    launchSingleTop = true
+                                }
+                                "sale" -> onListingClick?.invoke() ?: navController.navigate(Routes.PRODUCT_LIST)
+                                "commodity_price" -> onIncomeExpenseClick?.invoke()
+                                "traders_price" -> onMyShopClick?.invoke() ?: navController.navigate(
+                                    Routes.STORE_NAME
                                 )
-                            ) {
-                                Text("ព្យាយាមម្ដងទៀត")
                             }
                         }
-                    }
+                    )
                 }
 
-                filteredListings.isEmpty() -> {
-                    item {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(36.dp),
-                            contentAlignment = Alignment.Center
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "ទំនិញថ្មីៗ",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary
+                        )
+                        TextButton(
+                            onClick = {
+                                navController.navigate(Routes.PRODUCT_ALL) {
+                                    launchSingleTop = true
+                                }
+                            }
                         ) {
                             Text(
-                                text = if (searchQuery.isBlank()) "មិនទាន់មានទំនិញទេ" else "រកមិនឃើញទំនិញទេ",
+                                text = "ទាំងអស់",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
                                 color = TextSecondary
                             )
                         }
                     }
                 }
 
-                isGridView -> {
-                    val rows = filteredListings.chunked(2)
-                    items(rows, key = { row -> row.first().id }) { rowItems ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 5.dp),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            rowItems.forEach { listing ->
-                                ListingGridCard(
-                                    listing = listing,
-                                    modifier = Modifier.weight(1f),
-                                    onClick = onNavigateToProduct
-                                )
-                            }
-                            if (rowItems.size == 1) {
-                                Spacer(modifier = Modifier.weight(1f))
+                when {
+                    uiState.isLoading && !isRefreshing -> {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(36.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator(color = FarmGreenPrimary)
                             }
                         }
                     }
-                }
 
-                else -> {
-                    items(filteredListings, key = { it.id }) { listing ->
-                        ListingRowCard(
-                            listing = listing,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                            onClick = onNavigateToProduct
-                        )
+                    uiState.error != null && !isRefreshing -> {
+                        item {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(24.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = "មិនអាចទាញយកទិន្នន័យបានទេ",
+                                    color = TextPrimary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = uiState.error ?: "Unknown error",
+                                    color = TextSecondary,
+                                    fontSize = 12.sp,
+                                    textAlign = TextAlign.Center
+                                )
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Button(
+                                    onClick = { productViewModel.loadProducts() },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = FarmGreenPrimary
+                                    )
+                                ) {
+                                    Text("ព្យាយាមម្ដងទៀត")
+                                }
+                            }
+                        }
+                    }
+
+                    filteredListings.isEmpty() -> {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(36.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = if (searchQuery.isBlank()) "មិនទាន់មានទំនិញទេ" else "រកមិនឃើញទំនិញទេ",
+                                    color = TextSecondary
+                                )
+                            }
+                        }
+                    }
+
+                    isGridView -> {
+                        val rows = filteredListings.chunked(2)
+                        items(rows, key = { row -> row.first().id }) { rowItems ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 5.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                rowItems.forEach { listing ->
+                                    ListingGridCard(
+                                        listing = listing,
+                                        modifier = Modifier.weight(1f),
+                                        onClick = onNavigateToProduct
+                                    )
+                                }
+                                if (rowItems.size == 1) {
+                                    Spacer(modifier = Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+
+                    else -> {
+                        items(filteredListings, key = { it.id }) { listing ->
+                            ListingRowCard(
+                                listing = listing,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                                onClick = onNavigateToProduct
+                            )
+                        }
                     }
                 }
             }
@@ -844,65 +878,62 @@ private fun FarmerBottomNavBar(
         selectedTextColor = FarmGreenPrimary,
         unselectedIconColor = TextSecondary,
         unselectedTextColor = TextSecondary,
-        indicatorColor = Color.Transparent
+        indicatorColor = FarmGreenLight
     )
 
-    Column {
-        HorizontalDivider(thickness = 1.dp, color = BorderLight)
+    Surface(
+        color = Color.White,
+        shadowElevation = 6.dp
+    ) {
         NavigationBar(
             containerColor = Color.White,
             tonalElevation = 0.dp
         ) {
             NavigationBarItem(
-                selected = selectedIndex == 0,
-                onClick = { onSelectIndex(0) },
+                selected = selectedIndex == 1,
+                onClick = { onSelectIndex(1) },
                 icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
-                label = { Text("ដេីម", fontSize = 11.sp) },
+                label = { Text("ទំព័រដើម", fontSize = 10.sp, maxLines = 1) },
                 colors = navColors
             )
             NavigationBarItem(
-                selected = selectedIndex == 1,
-                onClick = { onSelectIndex(1) },
-                icon = { Icon(Icons.Default.Notifications, contentDescription = "Alerts") },
-                label = { Text("ជូនដំណឹង", fontSize = 11.sp) },
+                selected = selectedIndex == 2,
+                onClick = { onSelectIndex(2) },
+                icon = { Icon(Icons.Default.Notifications, contentDescription = "Notifications") },
+                label = { Text("ដំណឹង", fontSize = 10.sp, maxLines = 1) },
                 colors = navColors
             )
+
             NavigationBarItem(
                 selected = selectedIndex ==3,
                 onClick = {onSelectIndex(3)},
                 icon = {
                     Icon(
                         imageVector = Icons.Default.AddCircle,
-                        contentDescription = "Sell",
+                        contentDescription = "Post",
                         tint = FarmAmberAccent,
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier
+                            .size(30.dp)
+                            .offset(y = (-2).dp)
                     )
                 },
-                label = {
-                    Text(
-                        text = "លក់",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = FarmAmberAccent,
-                        modifier = Modifier.offset(y = 1.dp)
-                    )
-                },
-                colors = NavigationBarItemDefaults.colors(
-                    indicatorColor = Color.Transparent
-                )
+                label = { Text("លក់", fontSize = 10.sp, maxLines = 1) },
+                colors = navColors
             )
+
             NavigationBarItem(
                 selected = selectedIndex == 4,
                 onClick = { onSelectIndex(4) },
-                icon = { Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = "News") },
-                label = { Text("ព័ត៏មានថ្មីៗ", fontSize = 11.sp) },
+                icon = { Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = "Market") },
+                label = { Text("ផ្សារ", fontSize = 10.sp, maxLines = 1) },
                 colors = navColors
             )
+
             NavigationBarItem(
                 selected = selectedIndex == 5,
                 onClick = { onSelectIndex(5) },
-                icon = { Icon(Icons.Default.Person, contentDescription = "Account") },
-                label = { Text("គណនី", fontSize = 11.sp) },
+                icon = { Icon(Icons.Default.Person, contentDescription = "Profile") },
+                label = { Text("គណនី", fontSize = 10.sp, maxLines = 1) },
                 colors = navColors
             )
         }
