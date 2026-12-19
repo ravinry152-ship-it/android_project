@@ -80,6 +80,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -100,6 +101,9 @@ fun SignupScreen(
 ) {
     val focusManager = LocalFocusManager.current
     val scrollState = rememberScrollState()
+    val errorNameRequired = stringResource(id = R.string.signup_error_name_required)
+    val errorEmailRequired = stringResource(id = R.string.signup_error_email_required)
+    val errorPasswordShort = stringResource(id = R.string.signup_error_password_short)
     val uiState by viewModel.uiState.collectAsState()
 
     var fullName by remember { mutableStateOf("") }
@@ -248,15 +252,15 @@ fun SignupScreen(
 
         when {
             trimmedName.isBlank() -> {
-                localError = "សូមបញ្ចូលឈ្មោះពេញ"
+                localError = errorNameRequired
                 shakeTrigger++
             }
             trimmedPhone.isBlank() -> {
-                localError = "សូមបញ្ចូលលេខទូរស័ព្ទ ឬអ៊ីម៉ែល"
+                localError = errorEmailRequired
                 shakeTrigger++
             }
             password.length < 6 -> {
-                localError = "ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៦ តួអក្សរ"
+                localError = errorPasswordShort
                 shakeTrigger++
             }
             else -> viewModel.signup(
@@ -370,7 +374,7 @@ fun SignupScreen(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "កសិករឌីជីថល",
+                                text = stringResource(id = R.string.signup_badge),
                                 color = Color.White,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -381,7 +385,7 @@ fun SignupScreen(
                         Spacer(modifier = Modifier.height(14.dp))
 
                         Text(
-                            text = "ចុះឈ្មោះគណនី",
+                            text = stringResource(id = R.string.signup_title),
                             color = Color.White,
                             fontSize = 32.sp,
                             fontWeight = FontWeight.ExtraBold
@@ -390,7 +394,7 @@ fun SignupScreen(
                         Spacer(modifier = Modifier.height(4.dp))
 
                         Text(
-                            text = "បង្កើតគណនីថ្មីដើម្បីចាប់ផ្តើមប្រើប្រាស់",
+                            text = stringResource(id = R.string.signup_subtitle),
                             color = Color.White.copy(alpha = 0.85f),
                             fontSize = 15.sp,
                             lineHeight = 19.sp
@@ -406,7 +410,7 @@ fun SignupScreen(
                             },
                             placeholder = {
                                 Text(
-                                    "បញ្ចូលឈ្មោះពេញ",
+                                    stringResource(id = R.string.signup_name_hint),
                                     color = Color.White.copy(alpha = 0.65f),
                                     fontSize = 14.sp
                                 )
@@ -442,7 +446,7 @@ fun SignupScreen(
                             },
                             placeholder = {
                                 Text(
-                                    "អុីម៉ែល",
+                                    stringResource(id = R.string.signup_email_hint),
                                     color = Color.White.copy(alpha = 0.65f),
                                     fontSize = 14.sp
                                 )
@@ -479,7 +483,7 @@ fun SignupScreen(
                             isError = errorMessage != null,
                             placeholder = {
                                 Text(
-                                    "បញ្ចូលពាក្យសម្ងាត់",
+                                    stringResource(id = R.string.signup_password_hint),
                                     color = Color.White.copy(alpha = 0.65f),
                                     fontSize = 14.sp
                                 )
@@ -601,7 +605,7 @@ fun SignupScreen(
                                 )
                             } else {
                                 Text(
-                                    text = "ចុះឈ្មោះ",
+                                    text = stringResource(id = R.string.signup_button),
                                     color = Color.White,
                                     fontSize = 17.sp,
                                     fontWeight = FontWeight.Bold,
@@ -618,7 +622,7 @@ fun SignupScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "មានគណនីរួចហើយមែនទេ? ",
+                                text = stringResource(id = R.string.signup_have_account),
                                 color = Color.White.copy(alpha = 0.85f),
                                 fontSize = 13.5.sp
                             )
@@ -631,7 +635,7 @@ fun SignupScreen(
                                 label = "loginTextSwitch"
                             ) { switching ->
                                 Text(
-                                    text = if (switching) "កំពុងប្ដូរ..." else "ចូលប្រើគណនី",
+                                    text = if (switching) stringResource(id = R.string.signup_switching) else stringResource(id = R.string.signup_login_button),
                                     color = Color(0xFFD4E157),
                                     fontSize = 13.5.sp,
                                     fontWeight = FontWeight.Bold,
@@ -646,7 +650,7 @@ fun SignupScreen(
                         Spacer(modifier = Modifier.height(20.dp))
 
                         Text(
-                            text = "កសិករឌីជីថល សម្រាប់ប្រជាជនកម្ពុជា",
+                            text = stringResource(id = R.string.signup_credit),
                             color = Color.White.copy(alpha = 0.65f),
                             fontSize = 14.sp,
                             textAlign = TextAlign.Center,

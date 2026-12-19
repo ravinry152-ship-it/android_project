@@ -6,6 +6,10 @@ import com.example.farmerdegital.data.models.AuthResponse
 import com.example.farmerdegital.data.models.LoginRequest
 import com.example.farmerdegital.data.models.SignupRequest
 import com.example.farmerdegital.data.models.RefreshTokenRequest
+import com.example.farmerdegital.data.models.SendOtpRequest
+import com.example.farmerdegital.data.models.SendOtpResponse
+import com.example.farmerdegital.data.models.VerifyOtpRequest
+import com.example.farmerdegital.data.models.VerifyResponse
 import com.example.farmerdegital.data.remote.AuthApiService
 import com.example.farmerdegital.data.remote.RetrofitClient
 
@@ -13,6 +17,18 @@ class AuthRepositoryImpl(
     private val authApi: AuthApiService = RetrofitClient.authApi,
     private val tokenManager: TokenManager
 ) {
+
+    init {
+        // ពេល Auto Refresh ជោគជ័យ រក្សាទុក Token ថ្មីចូល DataStore
+        RetrofitClient.onTokensRefreshed = { access, refresh ->
+            if (!refresh.isNullOrBlank()) {
+                tokenManager.saveTokens(
+                    access = access,
+                    refresh = refresh
+                )
+            }
+        }
+    }
 
     // ================= LOGIN =================
 
@@ -51,7 +67,7 @@ class AuthRepositoryImpl(
                 )
 
                 // Update Retrofit Token
-                RetrofitClient.updateToken(accessToken)
+                RetrofitClient.updateTokens(accessToken, refreshToken)
 
                 Result.success(body)
 
@@ -106,7 +122,7 @@ class AuthRepositoryImpl(
                     refresh = refreshToken
                 )
 
-                RetrofitClient.updateToken(accessToken)
+                RetrofitClient.updateTokens(accessToken, refreshToken)
 
                 Result.success(body)
 
@@ -119,6 +135,76 @@ class AuthRepositoryImpl(
                 Result.failure(Exception(errMsg))
             }
 
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    // ================= SEND OTP =================
+
+    suspend fun sendOtp(email: String): Result<SendOtpResponse> {
+        return try {
+            val response = authApi.sendOtp(SendOtpRequest(email = email))
+            val body = response.body()
+
+            if (response.isSuccessful && body != null) {
+                Result.success(body)
+            } else {
+                val errMsg = response.errorBody()
+                    ?.string()
+                    ?.takeIf { it.isNotBlank() }
+                    ?: "Failed to send OTP (${response.code()})"
+
+                Result.failure(Exception(errMsg))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    // ================= VERIFY OTP =================
+
+    // ================= VERIFY OTP =================
+
+    suspend fun verifyOtp(email: String, otp: String): Result<VerifyResponse> {
+        return try {
+            val response = authApi.verifyOtp(
+                VerifyOtpRequest(
+                    otp = otp,
+                    email = email
+                )
+            )
+            val body = response.body()
+
+            if (response.isSuccessful && body != null) {
+                val accessToken = body.resolveToken()
+                    ?.takeIf { it.isNotBlank() }
+                    ?: return Result.failure(
+                        Exception("Access token not found in verify_otp response")
+                    )
+
+                val refreshToken = body.refreshToken
+                    ?.takeIf { it.isNotBlank() }
+                    ?: tokenManager.getRefreshToken().orEmpty()
+
+                // Save to DataStore
+                tokenManager.saveTokens(
+                    access = accessToken,
+                    refresh = refreshToken
+                )
+
+                // Update Retrofit Token
+                RetrofitClient.updateTokens(accessToken, refreshToken)
+
+                Result.success(body)
+            } else {
+                val errMsg = response.errorBody()
+                    ?.string()
+                    ?.takeIf { it.isNotBlank() }
+                    ?: "OTP verification failed (${response.code()})"
+
+                Result.failure(Exception(errMsg))
+            }
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -164,7 +250,7 @@ class AuthRepositoryImpl(
                     )
 
                     // Update Retrofit Token
-                    RetrofitClient.updateToken(result.access)
+                    RetrofitClient.updateTokens(result.access, newRefresh)
 
                     return true
                 }

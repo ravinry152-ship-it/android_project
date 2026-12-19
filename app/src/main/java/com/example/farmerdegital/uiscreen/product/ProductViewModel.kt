@@ -1,7 +1,9 @@
 package com.example.farmerdegital.uiscreen.product
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.farmerdegital.R
 import com.example.farmerdegital.data.models.Product
 import com.example.farmerdegital.data.repository.ProductRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,13 +24,18 @@ data class ProductUiState(
 }
 
 class ProductViewModel(
-    private val repository: ProductRepository = ProductRepository()
-) : ViewModel() {
+    application: Application
+) : AndroidViewModel(application) {
+
+    private val repository = ProductRepository()
 
     private val _uiState = MutableStateFlow(ProductUiState())
     val uiState: StateFlow<ProductUiState> = _uiState.asStateFlow()
 
     private var isMyProductsMode: Boolean = false
+
+    private fun msg(resId: Int, vararg args: Any): String =
+        getApplication<Application>().getString(resId, *args)
 
     init {
         loadProducts()
@@ -53,7 +60,7 @@ class ProductViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = error.message ?: "Failed to load products"
+                            error = error.message ?: msg(R.string.product_load_failed)
                         )
                     }
                 }
@@ -80,7 +87,7 @@ class ProductViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = error.message ?: "មិនអាចទាញទំនិញរបស់អ្នកបានទេ"
+                            error = error.message ?: msg(R.string.product_my_load_failed)
                         )
                     }
                 }
@@ -106,7 +113,7 @@ class ProductViewModel(
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                actionMessage = "បន្ថែមផលិតផលបានជោគជ័យ"
+                                actionMessage = msg(R.string.product_add_success)
                             )
                         }
                         refreshCurrentList()
@@ -114,7 +121,7 @@ class ProductViewModel(
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                error = "បន្ថែមបរាជ័យ (${response.code()})"
+                                error = msg(R.string.product_add_failed_code, response.code())
                             )
                         }
                     }
@@ -123,7 +130,7 @@ class ProductViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = error.message ?: "Failed to add product"
+                            error = error.message ?: msg(R.string.product_add_failed)
                         )
                     }
                 }
@@ -162,7 +169,7 @@ class ProductViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            actionMessage = "បន្ថែមផលិតផលបានជោគជ័យ"
+                            actionMessage = msg(R.string.product_add_success)
                         )
                     }
                     refreshCurrentList()
@@ -170,7 +177,7 @@ class ProductViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = "បន្ថែមបរាជ័យ (${response.code()})"
+                            error = msg(R.string.product_add_failed_code, response.code())
                         )
                     }
                 }
@@ -178,7 +185,7 @@ class ProductViewModel(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        error = e.message ?: "Failed to add product"
+                        error = e.message ?: msg(R.string.product_add_failed)
                     )
                 }
             }
@@ -195,7 +202,7 @@ class ProductViewModel(
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                actionMessage = "កែប្រែផលិតផលបានជោគជ័យ"
+                                actionMessage = msg(R.string.product_update_success)
                             )
                         }
                         refreshCurrentList()
@@ -203,7 +210,7 @@ class ProductViewModel(
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                error = "កែប្រែបរាជ័យ (${response.code()})"
+                                error = msg(R.string.product_update_failed_code, response.code())
                             )
                         }
                     }
@@ -212,7 +219,7 @@ class ProductViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = error.message ?: "Failed to update product"
+                            error = error.message ?: msg(R.string.product_update_failed)
                         )
                     }
                 }
@@ -227,11 +234,12 @@ class ProductViewModel(
             repository.deleteProduct(id).fold(
                 onSuccess = { response ->
                     if (response.isSuccessful) {
-                        val msg = response.body()?.message ?: "លុបផលិតផលបានជោគជ័យ"
+                        val serverMsg = response.body()?.message
+                        val successMsg = serverMsg ?: getApplication<Application>().getString(R.string.product_delete_success)
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                actionMessage = msg
+                                actionMessage = successMsg
                             )
                         }
                         refreshCurrentList()
@@ -239,7 +247,7 @@ class ProductViewModel(
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                error = "លុបបរាជ័យ (${response.code()})"
+                                error = msg(R.string.product_delete_failed_code, response.code())
                             )
                         }
                     }
@@ -248,7 +256,7 @@ class ProductViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = error.message ?: "Failed to delete product"
+                            error = error.message ?: msg(R.string.product_delete_failed)
                         )
                     }
                 }

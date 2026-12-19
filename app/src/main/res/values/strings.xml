@@ -1,3 +1,280 @@
 <resources>
-    <string name="app_name">កសិករឌីជីថល</string>
+    <string name="app_name">Farmer Digital</string>
+
+    <!-- Language selection -->
+    <string name="language_title">Choose Your Language</string>
+    <string name="language_subtitle">Select the language you want to use in the app</string>
+    <string name="language_khmer">ភាសាខ្មែរ</string>
+    <string name="language_english">English</string>
+    <string name="language_continue">Continue</string>
+
+    <!-- Welcome screen -->
+    <string name="welcome_brand">FARMER DIGITAL</string>
+    <string name="welcome_skip">Skip</string>
+    <string name="welcome_badge_1">Modern Agriculture</string>
+    <string name="welcome_title_1">Manage your farm\nmore easily</string>
+    <string name="welcome_desc_1">Track your crops, fertilizer usage, and record your agricultural yields anytime.</string>
+    <string name="welcome_badge_2">Direct Market</string>
+    <string name="welcome_title_2">Sell farm products\ndirectly to the market</string>
+    <string name="welcome_desc_2">Connect farmers directly with buyers and middlemen to get fair prices and transparency.</string>
+    <string name="welcome_badge_3">Farming Information</string>
+    <string name="welcome_title_3">Get the latest news\nand techniques</string>
+    <string name="welcome_desc_3">Learn about market prices, weather forecasts, and effective farming methods.</string>
+    <string name="welcome_next">Next</string>
+    <string name="welcome_start">Get Started</string>
+    <string name="welcome_login_now">Login Now</string>
+
+    <!-- Login screen -->
+    <string name="login_badge">Farmer Digital</string>
+    <string name="login_title">Sign In</string>
+    <string name="login_subtitle">Welcome back, manage your farm easily</string>
+    <string name="login_username_hint">Enter username or email</string>
+    <string name="login_password_hint">Enter password</string>
+    <string name="login_forgot_password">Forgot Password?</string>
+    <string name="login_button">Sign In</string>
+    <string name="login_no_account">Don\'t have an account? </string>
+    <string name="login_signup">Sign Up</string>
+    <string name="login_switching">Switching...</string>
+    <string name="login_credit">Farmer Digital for the people of Cambodia</string>
+    <string name="login_error_invalid">Incorrect username or password</string>
+    <string name="login_error_network">Unable to connect to the server. Please check your internet connection.</string>
+    <string name="login_error_default">Unable to access your account. Please try again.</string>
+    <string name="login_error_username_required">Please enter your username or email</string>
+    <string name="login_error_password_required">Please enter your password</string>
+
+    <!-- Signup screen -->
+    <string name="signup_badge">Farmer Digital</string>
+    <string name="signup_title">Create Account</string>
+    <string name="signup_subtitle">Create a new account to get started</string>
+    <string name="signup_name_hint">Enter full name</string>
+    <string name="signup_email_hint">Email</string>
+    <string name="signup_password_hint">Enter password</string>
+    <string name="signup_button">Sign Up</string>
+    <string name="signup_have_account">Already have an account? </string>
+    <string name="signup_login_button">Sign In</string>
+    <string name="signup_switching">Switching...</string>
+    <string name="signup_credit">Farmer Digital for the people of Cambodia</string>
+    <string name="signup_error_name_required">Please enter your full name</string>
+    <string name="signup_error_email_required">Please enter your phone number or email</string>
+    <string name="signup_error_password_short">Password must be at least 6 characters</string>
+
+    <!-- Forgot password screen -->
+    <string name="forgot_badge">Farmer Digital</string>
+    <string name="forgot_title">Forgot Password</string>
+    <string name="forgot_subtitle">Enter your email and we will send an OTP code to access your account</string>
+    <string name="forgot_email_hint">Enter email address</string>
+    <string name="forgot_send_otp">Send OTP Code</string>
+    <string name="forgot_otp_title">Enter OTP Code</string>
+    <string name="forgot_otp_sent">Code sent to %1$s</string>
+    <string name="forgot_otp_hint">Enter OTP code (6 digits)</string>
+    <string name="forgot_change_email">Change Email</string>
+    <string name="forgot_resend_countdown">Resend in %1$d seconds</string>
+    <string name="forgot_resend_otp">Resend OTP</string>
+    <string name="forgot_verify_button">Verify &amp; Sign In</string>
+    <string name="forgot_remember_password">Remembered your password?</string>
+    <string name="forgot_login">Sign In</string>
+    <string name="forgot_error_invalid_email">Please enter a valid email address</string>
+    <string name="forgot_error_otp_required">Please enter the 6-digit OTP code sent to your email</string>
+
+    <!-- Home screen -->
+    <string name="home_category_buy">Market</string>
+    <string name="home_category_sale">My Listings</string>
+    <string name="home_category_finance">Income &amp; Expenses</string>
+    <string name="home_category_shop">My Shop</string>
+    <string name="home_new">New</string>
+    <string name="home_stock">Stock: %1$s</string>
+    <string name="home_buy_sell_title">Buy &amp; Sell Products</string>
+    <string name="home_new_products">New Products</string>
+    <string name="home_see_all">See All</string>
+    <string name="home_load_error">Unable to load data</string>
+    <string name="home_unknown_error">Unknown error</string>
+    <string name="home_retry">Try Again</string>
+    <string name="home_no_products">No products yet</string>
+    <string name="home_no_search_results">No products found</string>
+    <string name="home_search_hint">Search crops, tractors, seeds...</string>
+    <string name="home_learn_more">Learn More</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_notifications">Notifications</string>
+    <string name="nav_sell">Sell</string>
+    <string name="nav_market">Market</string>
+    <string name="nav_profile">Account</string>
+
+    <!-- Profile screen -->
+    <string name="profile_title">Farmer Profile</string>
+    <string name="profile_unknown_farmer">Unknown Farmer</string>
+    <string name="profile_cambodia">Cambodia</string>
+    <string name="profile_loading">Loading...</string>
+    <string name="profile_default_location">Battambang, Cambodia</string>
+    <string name="profile_retry">Retry</string>
+    <string name="profile_preferences">Preferences &amp; Support</string>
+    <string name="profile_language">Language</string>
+    <string name="profile_language_subtitle">English (US)</string>
+    <string name="profile_weather_alerts">Weather &amp; Crop Alerts</string>
+    <string name="profile_weather_subtitle">Daily forecast &amp; pest warnings</string>
+    <string name="profile_help">Agronomist Help &amp; Support</string>
+    <string name="profile_help_subtitle">FAQs &amp; live expert chat</string>
+    <string name="profile_logout">Log Out</string>
+    <string name="profile_version">Farmer Digital v1.0.4</string>
+    <string name="profile_logout_title">Log Out</string>
+    <string name="profile_logout_message">Are you sure you want to log out of your Farmer Digital account?</string>
+    <string name="profile_cancel">Cancel</string>
+    <string name="profile_uploading_photo">Uploading photo...</string>
+    <string name="profile_tap_photo">Tap photo to upload</string>
+
+    <!-- Market screen -->
+    <string name="market_cat_all">All</string>
+    <string name="market_cat_fruits">Fruits</string>
+    <string name="market_cat_rice">Rice</string>
+    <string name="market_cat_vegetables">Vegetables</string>
+    <string name="market_cat_meat">Meat</string>
+    <string name="market_new_products">New Products</string>
+    <string name="market_show_less">Show Less</string>
+    <string name="market_see_more">See More (%1$d)</string>
+    <string name="market_load_error">Unable to load data</string>
+    <string name="market_retry">Try Again</string>
+    <string name="market_no_results">No products found</string>
+    <string name="market_clear_filter">Clear Filters</string>
+    <string name="market_title">All Products</string>
+    <string name="market_subtitle">Farmer Digital Market</string>
+    <string name="market_search_hint">Search agricultural products...</string>
+
+    <!-- Product detail screen -->
+    <string name="detail_not_found">Product not found</string>
+    <string name="detail_retry">Try Again</string>
+    <string name="detail_stock">Stock: %1$d kg</string>
+    <string name="detail_in_stock">In Stock</string>
+    <string name="detail_out_of_stock">Out of Stock</string>
+    <string name="detail_info_title">Product Details</string>
+    <string name="detail_contact_farmer">Contact Farmer</string>
+
+    <!-- Manage products screen -->
+    <string name="store_my_shop">My Shop</string>
+    <string name="manage_title">Manage Products</string>
+    <string name="manage_subtitle">%1$s • %2$d items</string>
+    <string name="manage_delete_title">Delete Product</string>
+    <string name="manage_delete_message">Are you sure you want to remove \"%1$s\" from the list?</string>
+    <string name="manage_delete">Delete</string>
+    <string name="manage_cancel">Cancel</string>
+    <string name="manage_empty_title">No products to manage yet</string>
+    <string name="manage_empty_desc">Once you have products in your shop, you can edit details, price, stock, or delete them here.</string>
+    <string name="manage_stock">Stock: %1$s %2$s</string>
+    <string name="manage_update_title">Edit Product</string>
+    <string name="manage_update_subtitle">Update your product information completely</string>
+    <string name="manage_name_label">Product Name *</string>
+    <string name="manage_name_example">e.g. Phka Rumduol Rice</string>
+    <string name="manage_price_label">Price (៛) *</string>
+    <string name="manage_quantity_label">Stock Quantity *</string>
+    <string name="manage_category_label">Category</string>
+    <string name="manage_category_example">Rice</string>
+    <string name="manage_unit_label">Unit</string>
+    <string name="manage_location_label">Location</string>
+    <string name="manage_location_example">Battambang Province</string>
+    <string name="manage_phone_label">Phone Number</string>
+    <string name="manage_description_label">Description</string>
+    <string name="manage_description_example">Good quality, freshly harvested</string>
+    <string name="manage_save">Save</string>
+    <string name="manage_error_name">Please enter the product name</string>
+    <string name="manage_error_price">Please enter the price</string>
+    <string name="manage_error_quantity">Please enter the stock quantity</string>
+
+    <!-- Post product screen -->
+    <string name="post_title">Post Product for Sale</string>
+    <string name="post_cancel">Cancel</string>
+    <string name="post_error_name">Please enter the product name</string>
+    <string name="post_error_category">Please select a product category</string>
+    <string name="post_error_price">Please enter the product price</string>
+    <string name="post_error_location">Please enter the location</string>
+    <string name="post_error_quantity">Please enter the stock quantity</string>
+    <string name="post_error_fill_all">Please fill in all required fields first</string>
+    <string name="post_submitting">Posting...</string>
+    <string name="post_submit">Post Product</string>
+    <string name="post_image_section">Product Image (product_image)</string>
+    <string name="post_image_hint">Choose a clear image</string>
+    <string name="post_image_pick">Tap to select a product image</string>
+    <string name="post_info_section">Product Information</string>
+    <string name="post_name_label">Product Name (product_name) *</string>
+    <string name="post_name_example">e.g. Phka Rumduol Rice No.1</string>
+    <string name="post_category_label">Product Category (category) *</string>
+    <string name="post_category_placeholder">Select category</string>
+    <string name="post_price_label">Price (product_price) *</string>
+    <string name="post_price_example">e.g. 2800</string>
+    <string name="post_quantity_label">Quantity (quantity) *</string>
+    <string name="post_quantity_example">e.g. 500</string>
+    <string name="post_location_label">Location (location) *</string>
+    <string name="post_location_example">e.g. Battambang / Phnom Penh</string>
+    <string name="post_phone_label">Phone Number (phone_number)</string>
+    <string name="post_phone_example">e.g. 012345678</string>
+    <string name="post_desc_label">Description (product_description)</string>
+    <string name="post_desc_example">e.g. Good quality, freshly harvested, delivery available...</string>
+    <string name="post_will_show_with_id">Product will be shown under \"%1$s\" (farmer_id: %2$d)</string>
+    <string name="post_will_show">Product will be shown to buyers under \"%1$s\"</string>
+
+    <!-- Store management screen -->
+    <string name="store_manage_subtitle">Manage shops, farms and Telegram</string>
+    <string name="store_create">Create Shop</string>
+    <string name="store_loading">Loading shop data...</string>
+    <string name="store_empty_title">You don\'t have a shop yet</string>
+    <string name="store_empty_desc">Create a shop name, farm and address to start selling products and receive notifications on Telegram.</string>
+    <string name="store_create_first">Create Your First Shop</string>
+    <string name="store_list_title">Shop List (%1$d)</string>
+    <string name="store_connected_count">Telegram connected for %1$d/%2$d shops</string>
+    <string name="store_tap_hint">Tap a shop to view</string>
+    <string name="store_create_new">Create New Shop</string>
+    <string name="store_telegram_connected">Telegram Connected</string>
+    <string name="store_telegram_not_connected">Bot Not Connected</string>
+    <string name="store_delete_title">Delete Shop</string>
+    <string name="store_delete_message">Are you sure you want to delete \"%1$s\"? This action cannot be undone.</string>
+    <string name="store_edit_title">Edit Shop</string>
+    <string name="store_edit_subtitle">Update shop name, farm and address</string>
+    <string name="store_create_subtitle">Fill in your shop name, farm and address</string>
+    <string name="store_name_label">Shop Name (store_name) *</string>
+    <string name="store_name_example">e.g. Sokha Rice Shop</string>
+    <string name="store_farm_label">Farm Name (farm_name) *</string>
+    <string name="store_farm_example">e.g. Sokha Farm, Battambang</string>
+    <string name="store_address_label">Address (address) *</string>
+    <string name="store_address_example">e.g. Village... Commune... District... Battambang</string>
+    <string name="store_error_name">Please enter the shop name</string>
+    <string name="store_error_farm">Please enter the farm name</string>
+    <string name="store_error_address">Please enter the address</string>
+    <string name="store_save_changes">Save Changes</string>
+
+    <!-- ViewModel messages -->
+    <string name="auth_login_success">Login successful</string>
+    <string name="auth_login_error">Unable to log in</string>
+    <string name="auth_signup_success">Registration successful</string>
+    <string name="auth_signup_error">Unable to sign up</string>
+    <string name="auth_otp_sent">An OTP code has been sent to your email</string>
+    <string name="auth_otp_send_error">Unable to send the OTP code</string>
+    <string name="auth_otp_verified">OTP verified successfully</string>
+    <string name="auth_otp_invalid">Invalid OTP code</string>
+    <string name="auth_profile_load_error">Network error while loading user</string>
+    <string name="product_load_failed">Failed to load products</string>
+    <string name="product_my_load_failed">Unable to load your products</string>
+    <string name="product_add_success">Product added successfully</string>
+    <string name="product_add_failed_code">Failed to add (%1$d)</string>
+    <string name="product_add_failed">Failed to add product</string>
+    <string name="product_update_success">Product updated successfully</string>
+    <string name="product_update_failed_code">Failed to update (%1$d)</string>
+    <string name="product_update_failed">Failed to update product</string>
+    <string name="product_delete_success">Product deleted successfully</string>
+    <string name="product_delete_failed_code">Failed to delete (%1$d)</string>
+    <string name="product_delete_failed">Failed to delete product</string>
+    <string name="store_load_failed">Unable to load shop data</string>
+    <string name="store_create_success">Shop created successfully</string>
+    <string name="store_update_success">Shop updated successfully</string>
+    <string name="store_delete_success">Shop deleted successfully</string>
+    <string name="store_delete_failed">Unable to delete the shop</string>
+    <string name="store_save_failed">Problem saving the shop</string>
+
+    <!-- Product categories and detail fallbacks -->
+    <string name="category_rice">Rice &amp; Paddy</string>
+    <string name="category_vegetables">Vegetables &amp; Fruits</string>
+    <string name="category_seeds">Seeds</string>
+    <string name="category_fertilizer">Fertilizer &amp; Pesticides</string>
+    <string name="category_other">Other Farm Products</string>
+    <string name="category_general">Farm Products</string>
+    <string name="category_number">Category #%1$d</string>
+    <string name="detail_no_location">Location not specified</string>
+    <string name="detail_no_description">No detailed information for this product.</string>
+    <string name="detail_seller_number">Farmer #%1$d</string>
 </resources>

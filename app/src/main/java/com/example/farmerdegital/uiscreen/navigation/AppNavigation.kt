@@ -20,16 +20,19 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.farmerdegital.data.local.LanguageManager
 import com.example.farmerdegital.data.local.TokenManager
 import com.example.farmerdegital.data.remote.RetrofitClient
 import com.example.farmerdegital.data.repository.AuthRepositoryImpl
 import com.example.farmerdegital.uiscreen.auth.AuthUiState
 import com.example.farmerdegital.uiscreen.auth.AuthViewModel
+import com.example.farmerdegital.uiscreen.auth.ForgotPassWordScreen
 import com.example.farmerdegital.uiscreen.auth.LoginScreen
 import com.example.farmerdegital.uiscreen.auth.Profile
 import com.example.farmerdegital.uiscreen.auth.SignupScreen
 import com.example.farmerdegital.uiscreen.detailproduct.ProductDetailRoute
 import com.example.farmerdegital.uiscreen.homescreen.HomeScreen
+import com.example.farmerdegital.uiscreen.language.LanguageSelectionScreen
 import com.example.farmerdegital.uiscreen.product.MarKetScreen
 import com.example.farmerdegital.uiscreen.productlist.ManageProductsScreen
 import com.example.farmerdegital.uiscreen.productlist.PostProductScreen
@@ -38,6 +41,7 @@ import com.example.farmerdegital.uiscreen.welcomescreen.WelcomeScreen
 import kotlinx.coroutines.launch
 
 object Routes {
+    const val LANGUAGE = "language"
     const val WELCOME = "welcome"
     const val LOGIN = "login"
     const val SIGNUP = "signup"
@@ -55,6 +59,8 @@ object Routes {
 
     const val DETAIL_PRODUCT = "detail_product"
 
+    const val SEND_OTP = "send_otp"
+
     fun detailProduct(productId: Int) = "$DETAIL_PRODUCT/$productId"
 }
 
@@ -65,6 +71,7 @@ fun AppNavigation() {
     val coroutineScope = rememberCoroutineScope()
 
     val tokenManager = remember { TokenManager(context) }
+    val languageManager = remember { LanguageManager(context) }
     val repository = remember {
         AuthRepositoryImpl(
             authApi = RetrofitClient.authApi,
@@ -73,16 +80,27 @@ fun AppNavigation() {
     }
 
     var startDestination by remember { mutableStateOf<String?>(null) }
+    var initialLanguage by remember { mutableStateOf(LanguageManager.KHMER) }
 
-    // Check Login Session when App starts
+    // Check Language & Login Session when App starts
     LaunchedEffect(Unit) {
+        val savedLanguage = languageManager.getLanguage()
+        initialLanguage = savedLanguage ?: if (languageManager.currentLanguage() == LanguageManager.ENGLISH) {
+            LanguageManager.ENGLISH
+        } else {
+            LanguageManager.KHMER
+        }
+
+        if (savedLanguage.isNullOrBlank()) {
+            startDestination = Routes.LANGUAGE
+            return@LaunchedEffect
+        }
+
         val refreshToken = tokenManager.getRefreshToken()
 
         startDestination = if (refreshToken.isNullOrBlank()) {
-            // No saved account session
             Routes.WELCOME
         } else {
-            // Check and refresh saved session
             val isLoggedIn = repository.restoreSession()
             if (isLoggedIn) {
                 Routes.HOME
@@ -92,7 +110,6 @@ fun AppNavigation() {
         }
     }
 
-    // Loading while checking authentication
     if (startDestination == null) {
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -107,6 +124,35 @@ fun AppNavigation() {
         navController = navController,
         startDestination = startDestination!!
     ) {
+        // 0. Language Selection Screen
+        composable(Routes.LANGUAGE) {
+            LanguageSelectionScreen(
+                initialLanguage = initialLanguage,
+                onContinue = { languageCode ->
+                    coroutineScope.launch {
+                        val localeUnchanged =
+                            languageManager.currentLanguage() == languageCode
+                        languageManager.setLanguage(languageCode)
+                        if (localeUnchanged) {
+                            if (!navController.popBackStack()) {
+                                val refreshToken = tokenManager.getRefreshToken()
+                                val nextDestination = when {
+                                    refreshToken.isNullOrBlank() -> Routes.WELCOME
+                                    repository.restoreSession() -> Routes.HOME
+                                    else -> Routes.LOGIN
+                                }
+                                navController.navigate(nextDestination) {
+                                    popUpTo(Routes.LANGUAGE) {
+                                        inclusive = true
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            )
+        }
+
         // 1. Welcome Screen
         composable(Routes.WELCOME) {
             WelcomeScreen(
@@ -158,6 +204,11 @@ fun AppNavigation() {
                 },
                 onSignupClick = {
                     navController.navigate(Routes.SIGNUP)
+                },
+                onForgotPasswordClick = {
+                    navController.navigate(Routes.SEND_OTP) {
+                        launchSingleTop = true
+                    }
                 }
             )
         }
@@ -191,8 +242,68 @@ fun AppNavigation() {
             )
         }
 
-        // 5. Product Screen
+        // 4b. Send OTP / Forgot Password Screen
+        composable(Routes.SEND_OTP) {
+            val authViewModel: AuthViewModel = viewModel()
+            val uiState by authViewModel.uiState.collectAsState()
 
+            val isLoading = uiState is AuthUiState.Loading
+            val errorMessage = (uiState as? AuthUiState.Error)?.message
+
+            var onOtpSentSuccess by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+            LaunchedEffect(uiState) {
+                when (val current = uiState) {
+                    is AuthUiState.Success -> {
+                        val callback = onOtpSentSuccess
+                        onOtpSentSuccess = null
+                        authViewModel.resetState()
+                        if (callback != null) {
+                            // ផ្ញើ OTP ទៅ Email ជោគជ័យ -> ប្ដូរទៅ Form បញ្ចូល OTP ក្នុង ForgotPassWordScreen
+                            callback()
+                        } else {
+                            // Verify OTP ជោគជ័យ -> ចូលទៅ Home Screen និងសម្អាត stack ផ្នែក Auth
+                            navController.navigate(Routes.HOME) {
+                                popUpTo(0) {
+                                    inclusive = true
+                                }
+                                launchSingleTop = true
+                            }
+                        }
+                    }
+                    is AuthUiState.Error -> {
+                        onOtpSentSuccess = null
+                    }
+                    else -> Unit
+                }
+            }
+
+            ForgotPassWordScreen(
+                isLoading = isLoading,
+                errorMessage = errorMessage,
+                onClearError = {
+                    authViewModel.clearError()
+                },
+                onSendOtpClick = { email, onSuccess ->
+                    onOtpSentSuccess = onSuccess
+                    authViewModel.sendForgotPasswordOtp(email)
+                },
+                onVerifyOtpLoginClick = { email, otp ->
+                    onOtpSentSuccess = null
+                    authViewModel.verifyOtp(email, otp)
+                },
+                onBackToLoginClick = {
+                    authViewModel.resetState()
+                    if (!navController.popBackStack()) {
+                        navController.navigate(Routes.LOGIN) {
+                            launchSingleTop = true
+                        }
+                    }
+                }
+            )
+        }
+
+        // 5. Product Screen
         composable(Routes.PRODUCT_ALL) {
             MarKetScreen(
                 onBackToHome = {
@@ -211,9 +322,8 @@ fun AppNavigation() {
             )
         }
 
-
         composable(Routes.STORE_NAME) {
-            StoreName (
+            StoreName(
                 onNavigateBack = {
                     if (!navController.popBackStack(Routes.HOME, inclusive = false)) {
                         navController.navigate(Routes.HOME) {
@@ -223,7 +333,6 @@ fun AppNavigation() {
                 }
             )
         }
-
 
         composable(
             route = "${Routes.DETAIL_PRODUCT}/{productId}",
@@ -258,7 +367,6 @@ fun AppNavigation() {
             )
         }
 
-
         composable(Routes.POST_PRODUCT) {
             PostProductScreen(
                 onNavigateBack = {
@@ -277,6 +385,7 @@ fun AppNavigation() {
                 }
             )
         }
+
         // 6. Profile Screen
         composable(Routes.PROFILE) {
             Profile(
@@ -297,15 +406,13 @@ fun AppNavigation() {
                     // TODO: Navigate to Orders screen
                 },
                 onLanguageClick = {
-                    // TODO: Open Language selector
+                    navController.navigate(Routes.LANGUAGE)
                 },
                 onHelpClick = {
                     // TODO: Open Help & Support
                 },
                 onLogout = {
                     coroutineScope.launch {
-                        // ប្រសិនបើ TokenManager មាន method clearTokens() ឬ clearSession() សូមហៅវានៅទីនេះ
-                        // ឧទាហរណ៍៖ tokenManager.clearTokens()
                         navController.navigate(Routes.LOGIN) {
                             popUpTo(0) {
                                 inclusive = true

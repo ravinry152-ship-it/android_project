@@ -1,6 +1,7 @@
 package com.example.farmerdegital.uiscreen.homescreen
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -73,7 +74,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -100,7 +103,7 @@ private val BorderLight = Color(0xFFE2E8F0)
 
 data class AgriCategory(
     val id: String,
-    val title: String,
+    @StringRes val title: Int,
     @param:DrawableRes val imageRes: Int,
     val badgeBg: Color,
     val route: String
@@ -131,28 +134,28 @@ private val promoCards = listOf(
 private val topFourCategories = listOf(
     AgriCategory(
         id = "buy",
-        title = "ផ្សារ",
+        title = R.string.home_category_buy,
         imageRes = R.drawable.category1,
         badgeBg = Color(0xFFFFFDFD),
         route = Routes.PRODUCT_ALL
     ),
     AgriCategory(
         id = "sale",
-        title = "បញ្ជីទំនិញ",
+        title = R.string.home_category_sale,
         imageRes = R.drawable.category2,
         badgeBg = Color(0xFFFFFDFD),
         route = Routes.SALE
     ),
     AgriCategory(
         id = "commodity_price",
-        title = "ចំណូលចំណាយ",
+        title = R.string.home_category_finance,
         imageRes = R.drawable.category3,
         badgeBg = Color(0xFFFFFDFD),
         route = Routes.COMMODITY_PRICE
     ),
     AgriCategory(
         id = "traders_price",
-        title = "ហាងខ្ញុំ",
+        title = R.string.home_category_shop,
         imageRes = R.drawable.category4,
         badgeBg = Color(0xFFFFFDFD),
         route = Routes.MY_SHOP
@@ -172,6 +175,7 @@ fun HomeScreen(
     productViewModel: ProductViewModel = viewModel()
 ) {
     val uiState by productViewModel.uiState.collectAsState()
+    val context = LocalContext.current
 
     //============================Pull Refresh state===================
     val coroutineScope = rememberCoroutineScope()
@@ -205,8 +209,8 @@ fun HomeScreen(
                 id = product.id,
                 title = product.productName,
                 price = product.productPrice,
-                location = "New ",
-                conditionOrUnit = "ស្តុក: ${product.quantity}",
+                location = context.getString(R.string.home_new),
+                conditionOrUnit = context.getString(R.string.home_stock, product.quantity),
                 tagColor = FarmGreenPrimary,
                 accentBg = FarmGreenLight,
                 imageUrl = imageUrl
@@ -286,7 +290,7 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "ទិញទំនិញ និង លក់ទំនិញ",
+                            text = stringResource(id = R.string.home_buy_sell_title),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = TextPrimary
@@ -334,7 +338,7 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "ទំនិញថ្មីៗ",
+                            text = stringResource(id = R.string.home_new_products),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = TextPrimary
@@ -347,7 +351,7 @@ fun HomeScreen(
                             }
                         ) {
                             Text(
-                                text = "ទាំងអស់",
+                                text = stringResource(id = R.string.home_see_all),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = TextSecondary
@@ -379,13 +383,13 @@ fun HomeScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Text(
-                                    text = "មិនអាចទាញយកទិន្នន័យបានទេ",
+                                    text = stringResource(id = R.string.home_load_error),
                                     color = TextPrimary,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = uiState.error ?: "Unknown error",
+                                    text = uiState.error ?: stringResource(id = R.string.home_unknown_error),
                                     color = TextSecondary,
                                     fontSize = 12.sp,
                                     textAlign = TextAlign.Center
@@ -397,7 +401,7 @@ fun HomeScreen(
                                         containerColor = FarmGreenPrimary
                                     )
                                 ) {
-                                    Text("ព្យាយាមម្ដងទៀត")
+                                    Text(stringResource(id = R.string.home_retry))
                                 }
                             }
                         }
@@ -412,7 +416,7 @@ fun HomeScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = if (searchQuery.isBlank()) "មិនទាន់មានទំនិញទេ" else "រកមិនឃើញទំនិញទេ",
+                                    text = if (searchQuery.isBlank()) stringResource(id = R.string.home_no_products) else stringResource(id = R.string.home_no_search_results),
                                     color = TextSecondary
                                 )
                             }
@@ -494,7 +498,7 @@ private fun TopSearchHeader(
                     singleLine = true,
                     placeholder = {
                         Text(
-                            text = "Search crops, tractors, seeds...",
+                            text = stringResource(id = R.string.home_search_hint),
                             fontSize = 13.sp,
                             color = TextSecondary,
                             maxLines = 1,
@@ -599,7 +603,7 @@ private fun PromoBannerSection(
                             .height(32.dp)
                     ) {
                         Text(
-                            text = "មើលបន្ថែម",
+                            text = stringResource(id = R.string.home_learn_more),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -672,14 +676,14 @@ private fun TopFourCategoriesSection(
                     ) {
                         Image(
                             painter = painterResource(id = category.imageRes),
-                            contentDescription = category.title,
+                            contentDescription = stringResource(id = category.title),
                             contentScale = ContentScale.Fit,
                             modifier = Modifier.size(40.dp)
                         )
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = category.title,
+                        text = stringResource(id = category.title),
                         fontSize = 11.sp,
                         lineHeight = 13.sp,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
@@ -901,14 +905,14 @@ private fun FarmerBottomNavBar(
                 selected = selectedIndex == 1,
                 onClick = { onSelectIndex(1) },
                 icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
-                label = { Text("ទំព័រដើម", fontSize = 10.sp, maxLines = 1) },
+                label = { Text(stringResource(id = R.string.nav_home), fontSize = 10.sp, maxLines = 1) },
                 colors = navColors
             )
             NavigationBarItem(
                 selected = selectedIndex == 2,
                 onClick = { onSelectIndex(2) },
                 icon = { Icon(Icons.Default.Notifications, contentDescription = "Notifications") },
-                label = { Text("ដំណឹង", fontSize = 10.sp, maxLines = 1) },
+                label = { Text(stringResource(id = R.string.nav_notifications), fontSize = 10.sp, maxLines = 1) },
                 colors = navColors
             )
 
@@ -925,7 +929,7 @@ private fun FarmerBottomNavBar(
                             .offset(y = (-2).dp)
                     )
                 },
-                label = { Text("លក់", fontSize = 10.sp, maxLines = 1) },
+                label = { Text(stringResource(id = R.string.nav_sell), fontSize = 10.sp, maxLines = 1) },
                 colors = navColors
             )
 
@@ -933,7 +937,7 @@ private fun FarmerBottomNavBar(
                 selected = selectedIndex == 4,
                 onClick = { onSelectIndex(4) },
                 icon = { Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = "Market") },
-                label = { Text("ផ្សារ", fontSize = 10.sp, maxLines = 1) },
+                label = { Text(stringResource(id = R.string.nav_market), fontSize = 10.sp, maxLines = 1) },
                 colors = navColors
             )
 
@@ -941,7 +945,7 @@ private fun FarmerBottomNavBar(
                 selected = selectedIndex == 5,
                 onClick = { onSelectIndex(5) },
                 icon = { Icon(Icons.Default.Person, contentDescription = "Profile") },
-                label = { Text("គណនី", fontSize = 10.sp, maxLines = 1) },
+                label = { Text(stringResource(id = R.string.nav_profile), fontSize = 10.sp, maxLines = 1) },
                 colors = navColors
             )
         }

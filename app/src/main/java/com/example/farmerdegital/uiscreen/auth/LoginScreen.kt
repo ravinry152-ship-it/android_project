@@ -34,6 +34,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -55,6 +57,7 @@ import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -79,6 +82,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -90,6 +94,7 @@ import androidx.compose.ui.unit.sp
 import com.example.farmerdegital.R
 import kotlinx.coroutines.delay
 
+@Composable
 private fun formatLoginError(rawError: String): String {
     val cleaned = rawError
         .replace(Regex("""[\{\}\[\]"]"""), " ")
@@ -101,15 +106,15 @@ private fun formatLoginError(rawError: String): String {
         cleaned.contains("Invalid credentials", ignoreCase = true) ||
                 cleaned.contains("Unable to log in", ignoreCase = true) ||
                 cleaned.contains("incorrect", ignoreCase = true) ->
-            "ឈ្មោះគណនី ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ"
+            stringResource(id = R.string.login_error_invalid)
 
         cleaned.contains("Network", ignoreCase = true) ||
                 cleaned.contains("Unable to resolve host", ignoreCase = true) ||
                 cleaned.contains("Connection refused", ignoreCase = true) ||
                 cleaned.contains("timeout", ignoreCase = true) ->
-            "មិនអាចភ្ជាប់ទៅកាន់ម៉ាស៊ីនមេបានទេ សូមពិនិត្យអ៊ីនធឺណិត"
+            stringResource(id = R.string.login_error_network)
 
-        cleaned.isBlank() -> "មិនអាចចូលប្រើគណនីបានទេ សូមព្យាយាមម្តងទៀត"
+        cleaned.isBlank() -> stringResource(id = R.string.login_error_default)
         else -> cleaned
     }
 }
@@ -118,12 +123,15 @@ private fun formatLoginError(rawError: String): String {
 fun LoginScreen(
     onLoginClick: (String, String, Boolean) -> Unit = { _, _, _ -> },
     onSignupClick: () -> Unit = {},
+    onForgotPasswordClick: () -> Unit = {},
     errorMessage: String? = null,
     isLoading: Boolean = false,
     onClearError: () -> Unit = {}
 ) {
     val focusManager = LocalFocusManager.current
     val scrollState = rememberScrollState()
+    val errorUsernameRequired = stringResource(id = R.string.login_error_username_required)
+    val errorPasswordRequired = stringResource(id = R.string.login_error_password_required)
 
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -150,6 +158,15 @@ fun LoginScreen(
         if (!isLoading && !isExitingToSignup) {
             focusManager.clearFocus()
             isExitingToSignup = true
+        }
+    }
+
+    fun handleForgotPasswordPress() {
+        if (!isLoading && !isExitingToSignup) {
+            focusManager.clearFocus()
+            localError = null
+            onClearError()
+            onForgotPasswordClick()
         }
     }
 
@@ -239,11 +256,11 @@ fun LoginScreen(
         focusManager.clearFocus()
         when {
             username.isBlank() -> {
-                localError = "សូមបញ្ចូលឈ្មោះគណនី ឬអ៊ីម៉ែល"
+                localError = errorUsernameRequired
                 shakeTrigger++
             }
             password.isBlank() -> {
-                localError = "សូមបញ្ចូលពាក្យសម្ងាត់របស់អ្នក"
+                localError = errorPasswordRequired
                 shakeTrigger++
             }
             else -> {
@@ -254,8 +271,8 @@ fun LoginScreen(
         }
     }
 
-    val cardShape = RoundedCornerShape(28.dp)
-    val fieldShape = RoundedCornerShape(16.dp)
+    val cardShape = RoundedCornerShape(30.dp)
+    val fieldShape = RoundedCornerShape(18.dp)
     val buttonGradient = Brush.horizontalGradient(
         colors = listOf(
             Color(0xFFAFB42B),
@@ -264,9 +281,9 @@ fun LoginScreen(
         )
     )
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedContainerColor = Color.White.copy(alpha = 0.12f),
-        unfocusedContainerColor = Color.White.copy(alpha = 0.06f),
-        errorContainerColor = Color(0xFFD32F2F).copy(alpha = 0.16f),
+        focusedContainerColor = Color.White.copy(alpha = 0.14f),
+        unfocusedContainerColor = Color.White.copy(alpha = 0.08f),
+        errorContainerColor = Color(0xFFD32F2F).copy(alpha = 0.18f),
         focusedTextColor = Color.White,
         unfocusedTextColor = Color.White,
         focusedBorderColor = Color(0xFFD4E157),
@@ -295,8 +312,8 @@ fun LoginScreen(
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            Color.Black.copy(alpha = 0.28f),
-                            Color.Black.copy(alpha = 0.50f)
+                            Color.Black.copy(alpha = 0.30f),
+                            Color.Black.copy(alpha = 0.56f)
                         )
                     )
                 )
@@ -306,8 +323,9 @@ fun LoginScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .imePadding()
                 .verticalScroll(scrollState)
-                .padding(horizontal = 20.dp, vertical = 28.dp),
+                .padding(horizontal = 22.dp, vertical = 36.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -322,7 +340,7 @@ fun LoginScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .widthIn(max = 420.dp)
+                        .widthIn(max = 460.dp)
                         .graphicsLayer {
                             translationX = if (shakeTrigger > 0 && activeError != null) {
                                 shakeOffset
@@ -335,17 +353,17 @@ fun LoginScreen(
                             alpha = cardExitAlpha
                         }
                         .shadow(
-                            elevation = 20.dp,
+                            elevation = 22.dp,
                             shape = cardShape,
-                            ambientColor = Color.Black.copy(alpha = 0.4f),
-                            spotColor = Color.Black.copy(alpha = 0.5f)
+                            ambientColor = Color.Black.copy(alpha = 0.42f),
+                            spotColor = Color.Black.copy(alpha = 0.52f)
                         )
                         .clip(cardShape)
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
                                     Color.White.copy(alpha = 0.22f),
-                                    Color.Black.copy(alpha = 0.48f)
+                                    Color.Black.copy(alpha = 0.52f)
                                 )
                             )
                         )
@@ -354,12 +372,12 @@ fun LoginScreen(
                             brush = Brush.linearGradient(
                                 colors = listOf(
                                     Color.White.copy(alpha = 0.65f),
-                                    Color.White.copy(alpha = 0.15f)
+                                    Color.White.copy(alpha = 0.16f)
                                 )
                             ),
                             shape = cardShape
                         )
-                        .padding(horizontal = 24.dp, vertical = 30.dp)
+                        .padding(horizontal = 28.dp, vertical = 36.dp)
                 ) {
                     Column(
                         horizontalAlignment = Alignment.Start
@@ -370,47 +388,49 @@ fun LoginScreen(
                             modifier = Modifier
                                 .offset(y = badgeFloatY.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFF2E7D32).copy(alpha = 0.52f))
-                                .border(1.dp, Color(0xFFD4E157).copy(alpha = 0.35f), CircleShape)
-                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                                .background(Color(0xFF2E7D32).copy(alpha = 0.56f))
+                                .border(1.dp, Color(0xFFD4E157).copy(alpha = 0.38f), CircleShape)
+                                .padding(horizontal = 14.dp, vertical = 8.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Eco,
                                 contentDescription = "Farmer Digital",
                                 tint = Color(0xFFD4E157),
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(17.dp)
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "កសិករឌីជីថល",
+                                text = stringResource(id = R.string.login_badge),
                                 color = Color.White,
-                                fontSize = 12.sp,
+                                fontSize = 12.5.sp,
+                                lineHeight = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 letterSpacing = 0.4.sp
                             )
                         }
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(20.dp))
 
                         // Title & Subtitle
                         Text(
-                            text = "ចូលប្រើគណនី",
+                            text = stringResource(id = R.string.login_title),
                             color = Color.White,
-                            fontSize = 34.sp,
+                            fontSize = 32.sp,
+                            lineHeight = 42.sp,
                             fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = (-0.5).sp
+                            letterSpacing = (-0.4).sp
                         )
 
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
 
                         Text(
-                            text = "សូមស្វាគមន៍ការត្រឡប់មកវិញ",
+                            text = stringResource(id = R.string.login_subtitle),
                             color = Color.White.copy(alpha = 0.85f),
-                            fontSize = 15.sp,
-                            lineHeight = 19.sp
+                            fontSize = 14.5.sp,
+                            lineHeight = 22.sp
                         )
 
-                        Spacer(modifier = Modifier.height(26.dp))
+                        Spacer(modifier = Modifier.height(28.dp))
 
                         // Username / Email Field
                         OutlinedTextField(
@@ -422,9 +442,10 @@ fun LoginScreen(
                             },
                             placeholder = {
                                 Text(
-                                    "បញ្ចូលឈ្មោះគណនី ឬអ៊ីម៉ែល",
+                                    stringResource(id = R.string.login_username_hint),
                                     color = Color.White.copy(alpha = 0.65f),
-                                    fontSize = 14.sp
+                                    fontSize = 14.sp,
+                                    lineHeight = 20.sp
                                 )
                             },
                             leadingIcon = {
@@ -444,10 +465,12 @@ fun LoginScreen(
                             ),
                             colors = fieldColors,
                             shape = fieldShape,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 56.dp)
                         )
 
-                        Spacer(modifier = Modifier.height(14.dp))
+                        Spacer(modifier = Modifier.height(18.dp))
 
                         // Password Field
                         OutlinedTextField(
@@ -460,9 +483,10 @@ fun LoginScreen(
                             isError = activeError != null,
                             placeholder = {
                                 Text(
-                                    "បញ្ចូលពាក្យសម្ងាត់",
+                                    stringResource(id = R.string.login_password_hint),
                                     color = Color.White.copy(alpha = 0.65f),
-                                    fontSize = 14.sp
+                                    fontSize = 14.sp,
+                                    lineHeight = 20.sp
                                 )
                             },
                             leadingIcon = {
@@ -500,8 +524,32 @@ fun LoginScreen(
                             singleLine = true,
                             colors = fieldColors,
                             shape = fieldShape,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 56.dp)
                         )
+
+                        // Forgot Password Button
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 10.dp),
+                            horizontalArrangement = Arrangement.End
+                        ) {
+                            Text(
+                                text = stringResource(id = R.string.login_forgot_password),
+                                color = Color(0xFFD4E157),
+                                fontSize = 13.5.sp,
+                                lineHeight = 20.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable(enabled = !isLoading && !isExitingToSignup) {
+                                        handleForgotPasswordPress()
+                                    }
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
 
                         // Animated Error Message Banner
                         AnimatedVisibility(
@@ -517,35 +565,35 @@ fun LoginScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(top = 10.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(Color(0xFFB71C1C).copy(alpha = 0.38f))
+                                    .padding(top = 12.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(Color(0xFFB71C1C).copy(alpha = 0.42f))
                                     .border(
                                         width = 1.dp,
                                         color = Color(0xFFFF8A80).copy(alpha = 0.65f),
-                                        shape = RoundedCornerShape(14.dp)
+                                        shape = RoundedCornerShape(16.dp)
                                     )
-                                    .padding(horizontal = 12.dp, vertical = 10.dp)
+                                    .padding(horizontal = 14.dp, vertical = 12.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.ErrorOutline,
                                     contentDescription = "Error",
                                     tint = Color(0xFFFF8A80),
-                                    modifier = Modifier.size(18.dp)
+                                    modifier = Modifier.size(19.dp)
                                 )
-                                Spacer(modifier = Modifier.width(8.dp))
+                                Spacer(modifier = Modifier.width(10.dp))
                                 Text(
                                     text = displayError,
                                     color = Color.White,
-                                    fontSize = 12.5.sp,
-                                    lineHeight = 17.sp,
+                                    fontSize = 13.sp,
+                                    lineHeight = 20.sp,
                                     fontWeight = FontWeight.Medium,
                                     modifier = Modifier.weight(1f)
                                 )
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(22.dp))
+                        Spacer(modifier = Modifier.height(26.dp))
 
                         // Animated Gradient Login Button
                         Button(
@@ -553,10 +601,6 @@ fun LoginScreen(
                             enabled = !isLoading,
                             interactionSource = buttonInteractionSource,
                             shape = fieldShape,
-//                            colors = ButtonDefaults.buttonColors(
-//                                containerColor = Color.Transparent,
-//                                disabledContainerColor = Color.Transparent
-//                            ),
                             contentPadding = PaddingValues(),
                             elevation = ButtonDefaults.buttonElevation(
                                 defaultElevation = 6.dp,
@@ -564,7 +608,7 @@ fun LoginScreen(
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(52.dp)
+                                .height(56.dp)
                                 .scale(buttonScale)
                                 .background(brush = buttonGradient, shape = fieldShape)
                         ) {
@@ -576,16 +620,24 @@ fun LoginScreen(
                                 )
                             } else {
                                 Text(
-                                    text = "ចូលប្រើគណនី",
+                                    text = stringResource(id = R.string.login_button),
                                     color = Color.White,
                                     fontSize = 17.sp,
+                                    lineHeight = 24.sp,
                                     fontWeight = FontWeight.Bold,
-                                    letterSpacing = 0.5.sp
+                                    letterSpacing = 0.4.sp
                                 )
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(18.dp))
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        HorizontalDivider(
+                            thickness = 0.8.dp,
+                            color = Color.White.copy(alpha = 0.14f)
+                        )
+
+                        Spacer(modifier = Modifier.height(20.dp))
 
                         // Signup Footer Row with animated switch trigger
                         Row(
@@ -594,9 +646,10 @@ fun LoginScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "តើអ្នកមានគណនីរួចហើយឬនៅ? ",
+                                text = stringResource(id = R.string.login_no_account),
                                 color = Color.White.copy(alpha = 0.85f),
-                                fontSize = 13.5.sp
+                                fontSize = 14.sp,
+                                lineHeight = 20.sp
                             )
                             AnimatedContent(
                                 targetState = isExitingToSignup,
@@ -607,25 +660,27 @@ fun LoginScreen(
                                 label = "signupTextSwitch"
                             ) { switching ->
                                 Text(
-                                    text = if (switching) "កំពុងប្ដូរ..." else "ចុះឈ្មោះ",
+                                    text = if (switching) stringResource(id = R.string.login_switching) else stringResource(id = R.string.login_signup),
                                     color = Color(0xFFD4E157),
-                                    fontSize = 13.5.sp,
+                                    fontSize = 14.sp,
+                                    lineHeight = 20.sp,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(6.dp))
+                                        .clip(RoundedCornerShape(8.dp))
                                         .clickable { handleSignupPress() }
-                                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                                        .padding(horizontal = 6.dp, vertical = 3.dp)
                                 )
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(22.dp))
+                        Spacer(modifier = Modifier.height(20.dp))
 
                         // Subtle Credit
                         Text(
-                            text = "កសិករឌីថល សម្រាប់ប្រជាជនកម្ពុជា",
+                            text = stringResource(id = R.string.login_credit),
                             color = Color.White.copy(alpha = 0.65f),
-                            fontSize = 14.sp,
+                            fontSize = 13.5.sp,
+                            lineHeight = 20.sp,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth()
                         )

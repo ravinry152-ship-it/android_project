@@ -65,6 +65,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -72,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.example.farmerdegital.R
 import com.example.farmerdegital.data.models.Product
 import com.example.farmerdegital.uiscreen.product.ProductViewModel
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -110,10 +112,19 @@ private val suggestedCategories = listOf(
     "កសិផលផ្សេងៗ"
 )
 
+private val suggestedCategoriesEnglish = listOf(
+    "Rice & Paddy",
+    "Vegetables & Fruits",
+    "Seeds",
+    "Fertilizer & Pesticides",
+    "Other Farm Products"
+)
+
 private fun categoryToId(category: String): Int {
     val trimmed = category.trim()
     trimmed.toIntOrNull()?.let { return it }
-    val index = suggestedCategories.indexOfFirst { it == trimmed }
+    val khmerIndex = suggestedCategories.indexOfFirst { it == trimmed }
+    val index = if (khmerIndex >= 0) khmerIndex else suggestedCategoriesEnglish.indexOfFirst { it == trimmed }
     return if (index >= 0) index + 1 else 1
 }
 
@@ -137,7 +148,7 @@ fun NewProductPost.toProduct(
 @Composable
 fun PostProductScreen(
     viewModel: ProductViewModel = viewModel(),
-    storeName: String = "ហាងរបស់ខ្ញុំ",
+    storeName: String? = null,
     farmerId: Int? = 1, // កែទៅជា Farmer ID ពិតដែលមានក្នុង DB[cite: 2]
     defaultLocation: String = "",
     categories: List<String> = suggestedCategories,
@@ -146,6 +157,7 @@ fun PostProductScreen(
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
+    val resolvedStoreName = storeName ?: stringResource(R.string.store_my_shop)
 
     LaunchedEffect(uiState.actionMessage, uiState.error) {
         uiState.actionMessage?.let { message ->
@@ -161,7 +173,7 @@ fun PostProductScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         PostProduct(
-            storeName = storeName,
+            storeName = resolvedStoreName,
             farmerId = farmerId,
             defaultLocation = defaultLocation,
             categories = categories,
@@ -236,7 +248,7 @@ fun uriToMultipartPart(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PostProduct(
-    storeName: String = "ហាងរបស់ខ្ញុំ",
+    storeName: String? = null,
     farmerId: Int? = null,
     defaultLocation: String = "",
     categories: List<String> = suggestedCategories,
@@ -245,7 +257,21 @@ fun PostProduct(
     onPostSubmit: (NewProductPost) -> Unit = {}
 ) {
     val context = LocalContext.current
-    val categoryOptions = categories.ifEmpty { suggestedCategories }
+    val resolvedStoreName = storeName ?: stringResource(R.string.store_my_shop)
+    val localizedSuggested = listOf(
+        stringResource(R.string.category_rice),
+        stringResource(R.string.category_vegetables),
+        stringResource(R.string.category_seeds),
+        stringResource(R.string.category_fertilizer),
+        stringResource(R.string.category_other)
+    )
+    val categoryOptions = if (categories == suggestedCategories) localizedSuggested else categories.ifEmpty { localizedSuggested }
+    val errorName = stringResource(R.string.post_error_name)
+    val errorCategory = stringResource(R.string.post_error_category)
+    val errorPrice = stringResource(R.string.post_error_price)
+    val errorLocation = stringResource(R.string.post_error_location)
+    val errorQuantity = stringResource(R.string.post_error_quantity)
+    val fillAllMessage = stringResource(R.string.post_error_fill_all)
 
     var productName by remember { mutableStateOf("") }
     var category by remember { mutableStateOf(categoryOptions.first()) }
@@ -289,13 +315,13 @@ fun PostProduct(
                     title = {
                         Column {
                             Text(
-                                text = "បង្ហោះទំនិញលក់",
+                                text = stringResource(R.string.post_title),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 18.sp,
                                 color = TextPrimary
                             )
                             Text(
-                                text = if (farmerId != null) "$storeName • ID #$farmerId" else storeName,
+                                text = if (farmerId != null) "$resolvedStoreName • ID #$farmerId" else resolvedStoreName,
                                 fontSize = 12.sp,
                                 color = TextSecondary,
                                 maxLines = 1,
@@ -342,7 +368,7 @@ fun PostProduct(
                             border = BorderStroke(1.dp, BorderLight)
                         ) {
                             Text(
-                                text = "បោះបង់",
+                                text = stringResource(R.string.post_cancel),
                                 color = TextSecondary,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -357,11 +383,11 @@ fun PostProduct(
                                 val trimmedLocation = location.trim()
                                 val trimmedQuantity = quantity.trim()
 
-                                nameError = if (trimmedName.isEmpty()) "សូមបញ្ចូលឈ្មោះទំនិញ" else null
-                                categoryError = if (trimmedCategory.isEmpty()) "សូមជ្រើសរើសប្រភេទទំនិញ" else null
-                                priceError = if (trimmedPrice.isEmpty()) "សូមបញ្ចូលតម្លៃទំនិញ" else null
-                                locationError = if (trimmedLocation.isEmpty()) "សូមបញ្ចូលទីតាំង" else null
-                                quantityError = if (trimmedQuantity.isEmpty()) "សូមបញ្ចូលបរិមាណស្តុក" else null
+                                nameError = if (trimmedName.isEmpty()) errorName else null
+                                categoryError = if (trimmedCategory.isEmpty()) errorCategory else null
+                                priceError = if (trimmedPrice.isEmpty()) errorPrice else null
+                                locationError = if (trimmedLocation.isEmpty()) errorLocation else null
+                                quantityError = if (trimmedQuantity.isEmpty()) errorQuantity else null
 
                                 val hasError = listOfNotNull(
                                     nameError,
@@ -374,7 +400,7 @@ fun PostProduct(
                                 if (hasError) {
                                     Toast.makeText(
                                         context,
-                                        "សូមបំពេញព័ត៌មានដែលត្រូវការឱ្យគ្រប់ជាមុនសិន",
+                                        fillAllMessage,
                                         Toast.LENGTH_SHORT
                                     ).show()
                                     return@Button
@@ -404,7 +430,7 @@ fun PostProduct(
                             )
                         ) {
                             Text(
-                                text = if (isSubmitting) "កំពុងបង្ហោះ..." else "បង្ហោះទំនិញ",
+                                text = if (isSubmitting) stringResource(R.string.post_submitting) else stringResource(R.string.post_submit),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -436,13 +462,13 @@ fun PostProduct(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = "រូបភាពទំនិញ (product_image)",
+                                text = stringResource(R.string.post_image_section),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = TextPrimary
                             )
                             Text(
-                                text = "ជ្រើសរើសរូបភាពច្បាស់ល្អ",
+                                text = stringResource(R.string.post_image_hint),
                                 fontSize = 11.sp,
                                 color = TextSecondary
                             )
@@ -504,7 +530,7 @@ fun PostProduct(
                                     }
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Text(
-                                        text = "ចុចដើម្បីជ្រើសរើសរូបភាពទំនិញ",
+                                        text = stringResource(R.string.post_image_pick),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         color = FarmGreenDark
@@ -534,7 +560,7 @@ fun PostProduct(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "ព័ត៌មានទំនិញ",
+                            text = stringResource(R.string.post_info_section),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = TextPrimary
@@ -547,8 +573,8 @@ fun PostProduct(
                                 nameError = null
                             },
                             enabled = !isSubmitting,
-                            label = { Text("ឈ្មោះទំនិញ (product_name) *") },
-                            placeholder = { Text("ឧ. អង្ករផ្ការំដួល លេខ១") },
+                            label = { Text(stringResource(R.string.post_name_label)) },
+                            placeholder = { Text(stringResource(R.string.post_name_example)) },
                             isError = nameError != null,
                             supportingText = {
                                 if (nameError != null) {
@@ -569,8 +595,8 @@ fun PostProduct(
                                     categoryError = null
                                 },
                                 enabled = !isSubmitting,
-                                label = { Text("ប្រភេទទំនិញ (category) *") },
-                                placeholder = { Text("ជ្រើសរើសប្រភេទ") },
+                                label = { Text(stringResource(R.string.post_category_label)) },
+                                placeholder = { Text(stringResource(R.string.post_category_placeholder)) },
                                 isError = categoryError != null,
                                 supportingText = {
                                     if (categoryError != null) {
@@ -653,8 +679,8 @@ fun PostProduct(
                                     priceError = null
                                 },
                                 enabled = !isSubmitting,
-                                label = { Text("តម្លៃ (product_price) *") },
-                                placeholder = { Text("ឧ. 2800") },
+                                label = { Text(stringResource(R.string.post_price_label)) },
+                                placeholder = { Text(stringResource(R.string.post_price_example)) },
                                 isError = priceError != null,
                                 supportingText = {
                                     if (priceError != null) {
@@ -675,8 +701,8 @@ fun PostProduct(
                                     quantityError = null
                                 },
                                 enabled = !isSubmitting,
-                                label = { Text("បរិមាណ (quantity) *") },
-                                placeholder = { Text("ឧ. 500") },
+                                label = { Text(stringResource(R.string.post_quantity_label)) },
+                                placeholder = { Text(stringResource(R.string.post_quantity_example)) },
                                 isError = quantityError != null,
                                 supportingText = {
                                     if (quantityError != null) {
@@ -698,8 +724,8 @@ fun PostProduct(
                                 locationError = null
                             },
                             enabled = !isSubmitting,
-                            label = { Text("ទីតាំង (location) *") },
-                            placeholder = { Text("ឧ. ខេត្តបាត់ដំបង / ភ្នំពេញ") },
+                            label = { Text(stringResource(R.string.post_location_label)) },
+                            placeholder = { Text(stringResource(R.string.post_location_example)) },
                             leadingIcon = {
                                 Icon(
                                     imageVector = Icons.Default.LocationOn,
@@ -724,8 +750,8 @@ fun PostProduct(
                             value = phoneNumber,
                             onValueChange = { phoneNumber = it },
                             enabled = !isSubmitting,
-                            label = { Text("លេខទូរស័ព្ទ (phone_number)") },
-                            placeholder = { Text("ឧ. 012345678") },
+                            label = { Text(stringResource(R.string.post_phone_label)) },
+                            placeholder = { Text(stringResource(R.string.post_phone_example)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                             singleLine = true,
                             shape = RoundedCornerShape(12.dp),
@@ -737,8 +763,8 @@ fun PostProduct(
                             value = productDescription,
                             onValueChange = { productDescription = it },
                             enabled = !isSubmitting,
-                            label = { Text("ការពិពណ៌នា (product_description)") },
-                            placeholder = { Text("ឧ. គុណភាពល្អ ទើបប្រមូលផលថ្មីៗ មានសេវាដឹកជញ្ជូន...") },
+                            label = { Text(stringResource(R.string.post_desc_label)) },
+                            placeholder = { Text(stringResource(R.string.post_desc_example)) },
                             minLines = 3,
                             maxLines = 5,
                             shape = RoundedCornerShape(12.dp),
@@ -777,9 +803,9 @@ fun PostProduct(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = if (farmerId != null) {
-                                "ទំនិញនឹងបង្ហាញក្រោម \"$storeName\" (farmer_id: $farmerId)"
+                                stringResource(R.string.post_will_show_with_id, resolvedStoreName, farmerId)
                             } else {
-                                "ទំនិញនឹងបង្ហាញជូនអ្នកទិញនៅក្រោមឈ្មោះ \"$storeName\""
+                                stringResource(R.string.post_will_show, resolvedStoreName)
                             },
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,

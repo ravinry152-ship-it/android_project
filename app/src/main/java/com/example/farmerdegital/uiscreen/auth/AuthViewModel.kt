@@ -3,6 +3,7 @@ package com.example.farmerdegital.uiscreen.auth
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.farmerdegital.R
 import com.example.farmerdegital.data.local.TokenManager
 import com.example.farmerdegital.data.models.User
 import com.example.farmerdegital.data.remote.AuthApiService
@@ -57,6 +58,9 @@ class AuthViewModel(
     val userState: StateFlow<UserProfileUiState> =
         _userState.asStateFlow()
 
+    private fun msg(resId: Int, vararg args: Any): String =
+        getApplication<Application>().getString(resId, *args)
+
     fun login(username: String, password: String) {
         viewModelScope.launch {
             _uiState.value = AuthUiState.Loading
@@ -64,13 +68,13 @@ class AuthViewModel(
             repository.login(username, password)
                 .onSuccess { res ->
                     _uiState.value = AuthUiState.Success(
-                        message = res.message ?: "ចូលប្រើប្រាស់ជោគជ័យ",
+                        message = res.message ?: msg(R.string.auth_login_success),
                         isSignup = false
                     )
                 }
                 .onFailure { err ->
                     _uiState.value = AuthUiState.Error(
-                        err.message ?: "មានបញ្ហាក្នុងការ Login"
+                        err.message ?: msg(R.string.auth_login_error)
                     )
                 }
         }
@@ -83,13 +87,51 @@ class AuthViewModel(
             repository.signup(username, email, password)
                 .onSuccess { res ->
                     _uiState.value = AuthUiState.Success(
-                        message = res.message ?: "ចុះឈ្មោះជោគជ័យ",
+                        message = res.message ?: msg(R.string.auth_signup_success),
                         isSignup = true
                     )
                 }
                 .onFailure { err ->
                     _uiState.value = AuthUiState.Error(
-                        err.message ?: "មានបញ្ហាក្នុងការ Signup"
+                        err.message ?: msg(R.string.auth_signup_error)
+                    )
+                }
+        }
+    }
+
+    fun sendForgotPasswordOtp(email: String) {
+        viewModelScope.launch {
+            _uiState.value = AuthUiState.Loading
+
+            repository.sendOtp(email)
+                .onSuccess { res ->
+                    _uiState.value = AuthUiState.Success(
+                        message = res.message ?: msg(R.string.auth_otp_sent),
+                        isSignup = false
+                    )
+                }
+                .onFailure { err ->
+                    _uiState.value = AuthUiState.Error(
+                        err.message ?: msg(R.string.auth_otp_send_error)
+                    )
+                }
+        }
+    }
+
+    fun verifyOtp(email: String, otp: String) {
+        viewModelScope.launch {
+            _uiState.value = AuthUiState.Loading
+
+            repository.verifyOtp(email, otp)
+                .onSuccess { res ->
+                    _uiState.value = AuthUiState.Success(
+                        message = res.message ?: msg(R.string.auth_otp_verified),
+                        isSignup = false
+                    )
+                }
+                .onFailure { err ->
+                    _uiState.value = AuthUiState.Error(
+                        err.message ?: msg(R.string.auth_otp_invalid)
                     )
                 }
         }
@@ -108,7 +150,7 @@ class AuthViewModel(
                 _userState.value = UserProfileUiState.Success(user)
             } catch (e: Exception) {
                 _userState.value = UserProfileUiState.Error(
-                    e.localizedMessage ?: "Network error while loading user"
+                    e.localizedMessage ?: msg(R.string.auth_profile_load_error)
                 )
             }
         }

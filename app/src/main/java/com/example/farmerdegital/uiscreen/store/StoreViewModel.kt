@@ -1,7 +1,9 @@
 package com.example.farmerdegital.uiscreen.store
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.farmerdegital.R
 import com.example.farmerdegital.data.models.FarmerShop
 import com.example.farmerdegital.data.repository.StoreRepositoryImpl
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,11 +21,16 @@ data class StoreUiState(
 )
 
 class StoreViewModel(
-    private val repository: StoreRepositoryImpl = StoreRepositoryImpl()
-) : ViewModel() {
+    application: Application
+) : AndroidViewModel(application) {
+
+    private val repository = StoreRepositoryImpl()
 
     private val _uiState = MutableStateFlow(StoreUiState())
     val uiState: StateFlow<StoreUiState> = _uiState.asStateFlow()
+
+    private fun msg(resId: Int, vararg args: Any): String =
+        getApplication<Application>().getString(resId, *args)
 
     init {
         loadStores()
@@ -41,7 +48,7 @@ class StoreViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            message = e.message ?: "មិនអាចទាញទិន្នន័យហាងបានទេ"
+                            message = e.message ?: msg(R.string.store_load_failed)
                         )
                     }
                 }
@@ -55,7 +62,7 @@ class StoreViewModel(
         onSuccess: () -> Unit = {}
     ) {
         submitStore(
-            successMessage = "បង្កើតហាងបានជោគជ័យ",
+            successMessage = msg(R.string.store_create_success),
             onSuccess = onSuccess
         ) {
             repository.createStore(farmName, storeName, address)
@@ -70,7 +77,7 @@ class StoreViewModel(
         onSuccess: () -> Unit = {}
     ) {
         submitStore(
-            successMessage = "កែប្រែហាងបានជោគជ័យ",
+            successMessage = msg(R.string.store_update_success),
             onSuccess = onSuccess
         ) {
             repository.updateStore(id, farmName, storeName, address)
@@ -87,7 +94,7 @@ class StoreViewModel(
                         it.copy(
                             shops = it.shops.filterNot { shop -> shop.id == id },
                             isSubmitting = false,
-                            message = "លុបហាងបានជោគជ័យ"
+                            message = msg(R.string.store_delete_success)
                         )
                     }
                 }
@@ -95,7 +102,7 @@ class StoreViewModel(
                     _uiState.update {
                         it.copy(
                             isSubmitting = false,
-                            message = e.message ?: "មិនអាចលុបហាងបានទេ"
+                            message = e.message ?: msg(R.string.store_delete_failed)
                         )
                     }
                 }
@@ -138,7 +145,7 @@ class StoreViewModel(
                     _uiState.update {
                         it.copy(
                             isSubmitting = false,
-                            submitError = e.message ?: "មានបញ្ហាក្នុងការរក្សាទុកហាង"
+                            submitError = e.message ?: msg(R.string.store_save_failed)
                         )
                     }
                 }

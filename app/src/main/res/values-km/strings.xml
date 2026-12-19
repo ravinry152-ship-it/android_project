@@ -1,0 +1,280 @@
+<resources>
+    <string name="app_name">កសិករឌីជីថល</string>
+
+    <!-- Language selection -->
+    <string name="language_title">ជ្រើសរើសភាសារបស់អ្នក</string>
+    <string name="language_subtitle">សូមជ្រើសរើសភាសាដែលអ្នកចង់ប្រើប្រាស់ក្នុងកម្មវិធី</string>
+    <string name="language_khmer">ភាសាខ្មែរ</string>
+    <string name="language_english">English</string>
+    <string name="language_continue">បន្ត</string>
+
+    <!-- Welcome screen -->
+    <string name="welcome_brand">FARMER DIGITAL</string>
+    <string name="welcome_skip">រំលង</string>
+    <string name="welcome_badge_1">កសិកម្មទំនើប</string>
+    <string name="welcome_title_1">គ្រប់គ្រងកសិដ្ឋាន\nងាយស្រួលជាងមុន</string>
+    <string name="welcome_desc_1">តាមដានការដាំដុះ ការប្រើប្រាស់ជី និងកត់ត្រាទិន្នផលកសិកម្មរបស់អ្នកបានគ្រប់ពេលវេលា។</string>
+    <string name="welcome_badge_2">ទីផ្សារផ្ទាល់</string>
+    <string name="welcome_title_2">លក់កសិផលផ្ទាល់\nទៅកាន់ទីផ្សារ</string>
+    <string name="welcome_desc_2">ភ្ជាប់កសិករដោយផ្ទាល់ជាមួយអ្នកទិញ និងឈ្មួញកណ្តាល ទទួលបានតម្លៃសមរម្យ និងតម្លាភាព។</string>
+    <string name="welcome_badge_3">ព័ត៌មានកសិកម្ម</string>
+    <string name="welcome_title_3">ទទួលបានព័ត៌មាន\nនិងបច្ចេកទេសថ្មីៗ</string>
+    <string name="welcome_desc_3">ស្វែងយល់ពីតម្លៃទីផ្សារ ការព្យាករណ៍អាកាសធាតុ និងវិធីសាស្ត្រដាំដុះដែលមានប្រសិទ្ធភាព។</string>
+    <string name="welcome_next">បន្ទាប់</string>
+    <string name="welcome_start">ចាប់ផ្តើមប្រើប្រាស់</string>
+    <string name="welcome_login_now">ចូលប្រើភ្លាម</string>
+
+    <!-- Login screen -->
+    <string name="login_badge">កសិករឌីជីថល</string>
+    <string name="login_title">ចូលប្រើគណនី</string>
+    <string name="login_subtitle">សូមស្វាគមន៍ការត្រឡប់មកវិញ គ្រប់គ្រងកសិដ្ឋានរបស់អ្នកយ៉ាងងាយស្រួល</string>
+    <string name="login_username_hint">បញ្ចូលឈ្មោះគណនី ឬអ៊ីម៉ែល</string>
+    <string name="login_password_hint">បញ្ចូលពាក្យសម្ងាត់</string>
+    <string name="login_forgot_password">ភ្លេចពាក្យសម្ងាត់</string>
+    <string name="login_button">ចូលប្រើគណនី</string>
+    <string name="login_no_account">តើអ្នកមានគណនីរួចហើយឬនៅ? </string>
+    <string name="login_signup">ចុះឈ្មោះ</string>
+    <string name="login_switching">កំពុងប្ដូរ...</string>
+    <string name="login_credit">កសិករឌីជីថល សម្រាប់ប្រជាជនកម្ពុជា</string>
+    <string name="login_error_invalid">ឈ្មោះគណនី ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ</string>
+    <string name="login_error_network">មិនអាចភ្ជាប់ទៅកាន់ម៉ាស៊ីនមេបានទេ សូមពិនិត្យអ៊ីនធឺណិត</string>
+    <string name="login_error_default">មិនអាចចូលប្រើគណនីបានទេ សូមព្យាយាមម្តងទៀត</string>
+    <string name="login_error_username_required">សូមបញ្ចូលឈ្មោះគណនី ឬអ៊ីមែល</string>
+    <string name="login_error_password_required">សូមបញ្ចូលពាក្យសម្ងាត់របស់អ្នក</string>
+
+    <!-- Signup screen -->
+    <string name="signup_badge">កសិករឌីជីថល</string>
+    <string name="signup_title">ចុះឈ្មោះគណនី</string>
+    <string name="signup_subtitle">បង្កើតគណនីថ្មីដើម្បីចាប់ផ្តើមប្រើប្រាស់</string>
+    <string name="signup_name_hint">បញ្ចូលឈ្មោះពេញ</string>
+    <string name="signup_email_hint">អុីម៉ែល</string>
+    <string name="signup_password_hint">បញ្ចូលពាក្យសម្ងាត់</string>
+    <string name="signup_button">ចុះឈ្មោះ</string>
+    <string name="signup_have_account">មានគណនីរួចហើយមែនទេ? </string>
+    <string name="signup_login_button">ចូលប្រើគណនី</string>
+    <string name="signup_switching">កំពុងប្ដូរ...</string>
+    <string name="signup_credit">កសិករឌីជីថល សម្រាប់ប្រជាជនកម្ពុជា</string>
+    <string name="signup_error_name_required">សូមបញ្ចូលឈ្មោះពេញ</string>
+    <string name="signup_error_email_required">សូមបញ្ចូលលេខទូរស័ព្ទ ឬអ៊ីម៉ែល</string>
+    <string name="signup_error_password_short">ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៦ តួអក្សរ</string>
+
+    <!-- Forgot password screen -->
+    <string name="forgot_badge">កសិករឌីជីថល</string>
+    <string name="forgot_title">ភ្លេចពាក្យសម្ងាត់</string>
+    <string name="forgot_subtitle">បញ្ចូលអ៊ីម៉ែលរបស់អ្នក យើងនឹងផ្ញើលេខកូដ OTP ដើម្បីចូលប្រើគណនី</string>
+    <string name="forgot_email_hint">បញ្ចូលអាសយដ្ឋានអ៊ីម៉ែល</string>
+    <string name="forgot_send_otp">ផ្ញើលេខកូដ OTP</string>
+    <string name="forgot_otp_title">បញ្ចូលលេខកូដ OTP</string>
+    <string name="forgot_otp_sent">បានផ្ញើលេខកូដទៅ %1$s</string>
+    <string name="forgot_otp_hint">បញ្ចូលលេខកូដ OTP (៦ ខ្ទង់)</string>
+    <string name="forgot_change_email">ប្ដូរអ៊ីមែល</string>
+    <string name="forgot_resend_countdown">ផ្ញើម្ដងទៀតក្នុង %1$d វិនាទី</string>
+    <string name="forgot_resend_otp">ផ្ញើ OTP ម្ដងទៀត</string>
+    <string name="forgot_verify_button">ផ្ទៀងផ្ទាត់ និងចូលប្រើគណនី</string>
+    <string name="forgot_remember_password">ចងចាំពាក្យសម្ងាត់វិញហើយមែនទេ?</string>
+    <string name="forgot_login">ចូលគណនី</string>
+    <string name="forgot_error_invalid_email">សូមបញ្ចូលអាសយដ្ឋានអ៊ីម៉ែលឱ្យបានត្រឹមត្រូវ</string>
+    <string name="forgot_error_otp_required">សូមបញ្ចូលលេខកូដ OTP ៦ ខ្ទង់ដែលបានផ្ញើទៅអ៊ីមែលរបស់អ្នក</string>
+
+    <!-- Home screen -->
+    <string name="home_category_buy">ផ្សារ</string>
+    <string name="home_category_sale">បញ្ជីទំនិញ</string>
+    <string name="home_category_finance">ចំណូលចំណាយ</string>
+    <string name="home_category_shop">ហាងខ្ញុំ</string>
+    <string name="home_new">ថ្មី</string>
+    <string name="home_stock">ស្តុក: %1$s</string>
+    <string name="home_buy_sell_title">ទិញទំនិញ និង លក់ទំនិញ</string>
+    <string name="home_new_products">ទំនិញថ្មីៗ</string>
+    <string name="home_see_all">ទាំងអស់</string>
+    <string name="home_load_error">មិនអាចទាញយកទិន្នន័យបានទេ</string>
+    <string name="home_unknown_error">មិនស្គាល់កំហុស</string>
+    <string name="home_retry">ព្យាយាមម្ដងទៀត</string>
+    <string name="home_no_products">មិនទាន់មានទំនិញទេ</string>
+    <string name="home_no_search_results">រកមិនឃើញទំនិញទេ</string>
+    <string name="home_search_hint">ស្វែងរកដំណាំ ត្រាក់ទ័រ គ្រាប់ពូជ...</string>
+    <string name="home_learn_more">មើលបន្ថែម</string>
+    <string name="nav_home">ទំព័រដើម</string>
+    <string name="nav_notifications">ដំណឹង</string>
+    <string name="nav_sell">លក់</string>
+    <string name="nav_market">ផ្សារ</string>
+    <string name="nav_profile">គណនី</string>
+
+    <!-- Profile screen -->
+    <string name="profile_title">ប្រវត្តិកសិករ</string>
+    <string name="profile_unknown_farmer">កសិករមិនស្គាល់</string>
+    <string name="profile_cambodia">កម្ពុជា</string>
+    <string name="profile_loading">កំពុងផ្ទុក...</string>
+    <string name="profile_default_location">បាត់ដំបង កម្ពុជា</string>
+    <string name="profile_retry">ព្យាយាមម្តងទៀត</string>
+    <string name="profile_preferences">ចំណូលចិត្ត &amp; ជំនួយ</string>
+    <string name="profile_language">ភាសា</string>
+    <string name="profile_language_subtitle">ភាសាខ្មែរ</string>
+    <string name="profile_weather_alerts">ការជូនដំណឹងអាកាសធាតុ &amp; ដំណាំ</string>
+    <string name="profile_weather_subtitle">ការព្យាករណ៍ប្រចាំថ្ងៃ &amp; ការព្រមានសត្វល្អិត</string>
+    <string name="profile_help">ជំនួយ &amp; ការគាំទ្រកសិកម្ម</string>
+    <string name="profile_help_subtitle">សំណួរទូទៅ &amp; ជជែកផ្ទាល់ជាមួយអ្នកជំនាញ</string>
+    <string name="profile_logout">ចាកចេញ</string>
+    <string name="profile_version">កសិករឌីជីថល v1.0.4</string>
+    <string name="profile_logout_title">ចាកចេញ</string>
+    <string name="profile_logout_message">តើអ្នកប្រាកដថាចង់ចាកចេញពីគណនី កសិករឌីជីថល របស់អ្នកមែនទេ?</string>
+    <string name="profile_cancel">បោះបង់</string>
+    <string name="profile_uploading_photo">កំពុងផ្ទុករូបភាព...</string>
+    <string name="profile_tap_photo">ចុចលើរូបភាពដើម្បីផ្ទុកឡើង</string>
+
+    <!-- Market screen -->
+    <string name="market_cat_all">ទាំងអស់</string>
+    <string name="market_cat_fruits">ផ្លែឈើ</string>
+    <string name="market_cat_rice">ស្រូវអង្ករ</string>
+    <string name="market_cat_vegetables">បន្លែ</string>
+    <string name="market_cat_meat">សាច់</string>
+    <string name="market_new_products">ទំនិញថ្មីៗ</string>
+    <string name="market_show_less">បង្ហាញតិច</string>
+    <string name="market_see_more">មើលបន្ថែម (%1$d)</string>
+    <string name="market_load_error">មិនអាចទាញទិន្នន័យបានទេ</string>
+    <string name="market_retry">ព្យាយាមម្តងទៀត</string>
+    <string name="market_no_results">រកមិនឃើញទំនិញទេ</string>
+    <string name="market_clear_filter">សម្អាត filter</string>
+    <string name="market_title">មើលទំនិញទាំងអស់</string>
+    <string name="market_subtitle">ផ្សារកសិករឌីជីថល</string>
+    <string name="market_search_hint">ស្វែងរកទំនិញកសិកម្ម...</string>
+
+    <!-- Product detail screen -->
+    <string name="detail_not_found">រកមិនឃើញព័ត៌មានទំនិញទេ</string>
+    <string name="detail_retry">ព្យាយាមម្តងទៀត</string>
+    <string name="detail_stock">ស្តុក: %1$d kg</string>
+    <string name="detail_in_stock">មានក្នុងស្តុក</string>
+    <string name="detail_out_of_stock">អស់ពីស្តុក</string>
+    <string name="detail_info_title">ព័ត៌មានលម្អិតទំនិញ</string>
+    <string name="detail_contact_farmer">ទំនាក់ទំនងកសិករ</string>
+
+    <!-- Manage products screen -->
+    <string name="store_my_shop">ហាងរបស់ខ្ញុំ</string>
+    <string name="manage_title">គ្រប់គ្រងទំនិញ</string>
+    <string name="manage_subtitle">%1$s • %2$d មុខទំនិញ</string>
+    <string name="manage_delete_title">លុបទំនិញ</string>
+    <string name="manage_delete_message">តើអ្នកប្រាកដថាចង់លុប \"%1$s\" ចេញពីបញ្ជីមែនទេ?</string>
+    <string name="manage_delete">លុប</string>
+    <string name="manage_cancel">បោះបង់</string>
+    <string name="manage_empty_title">មិនទាន់មានទំនិញសម្រាប់គ្រប់គ្រងទេ</string>
+    <string name="manage_empty_desc">នៅពេលមានទំនិញក្នុងហាង អ្នកអាចកែប្រែព័ត៌មាន តម្លៃ ស្តុក ឬលុបទំនិញចេញបាននៅទីនេះ។</string>
+    <string name="manage_stock">ស្តុក៖ %1$s %2$s</string>
+    <string name="manage_update_title">កែប្រែទំនិញ</string>
+    <string name="manage_update_subtitle">កែសម្រួលព័ត៌មានទំនិញរបស់អ្នកឱ្យគ្រប់គ្រាន់</string>
+    <string name="manage_name_label">ឈ្មោះទំនិញ *</string>
+    <string name="manage_name_example">ឧ. អង្ករផ្ការំដួល</string>
+    <string name="manage_price_label">តម្លៃ (៛) *</string>
+    <string name="manage_quantity_label">បរិមាណស្តុក *</string>
+    <string name="manage_category_label">ប្រភេទ</string>
+    <string name="manage_category_example">ស្រូវ អង្ករ</string>
+    <string name="manage_unit_label">ឯកតា</string>
+    <string name="manage_location_label">ទីតាំង</string>
+    <string name="manage_location_example">ខេត្តបាត់ដំបង</string>
+    <string name="manage_phone_label">លេខទូរស័ព្ទ</string>
+    <string name="manage_description_label">ការពិពណ៌នា</string>
+    <string name="manage_description_example">គុណភាពល្អ ទើបប្រមូលផលថ្មីៗ</string>
+    <string name="manage_save">រក្សាទុក</string>
+    <string name="manage_error_name">សូមបញ្ចូលឈ្មោះទំនិញ</string>
+    <string name="manage_error_price">សូមបញ្ចូលតម្លៃ</string>
+    <string name="manage_error_quantity">សូមបញ្ចូលស្តុក</string>
+
+    <!-- Post product screen -->
+    <string name="post_title">បង្ហោះទំនិញលក់</string>
+    <string name="post_cancel">បោះបង់</string>
+    <string name="post_error_name">សូមបញ្ចូលឈ្មោះទំនិញ</string>
+    <string name="post_error_category">សូមជ្រើសរើសប្រភេទទំនិញ</string>
+    <string name="post_error_price">សូមបញ្ចូលតម្លៃទំនិញ</string>
+    <string name="post_error_location">សូមបញ្ចូលទីតាំង</string>
+    <string name="post_error_quantity">សូមបញ្ចូលបរិមាណស្តុក</string>
+    <string name="post_error_fill_all">សូមបំពេញព័ត៌មានដែលត្រូវការឱ្យគ្រប់ជាមុនសិន</string>
+    <string name="post_submitting">កំពុងបង្ហោះ...</string>
+    <string name="post_submit">បង្ហោះទំនិញ</string>
+    <string name="post_image_section">រូបភាពទំនិញ (product_image)</string>
+    <string name="post_image_hint">ជ្រើសរើសរូបភាពច្បាស់ល្អ</string>
+    <string name="post_image_pick">ចុចដើម្បីជ្រើសរើសរូបភាពទំនិញ</string>
+    <string name="post_info_section">ព័ត៌មានទំនិញ</string>
+    <string name="post_name_label">ឈ្មោះទំនិញ (product_name) *</string>
+    <string name="post_name_example">ឧ. អង្ករផ្ការំដួល លេខ១</string>
+    <string name="post_category_label">ប្រភេទទំនិញ (category) *</string>
+    <string name="post_category_placeholder">ជ្រើសរើសប្រភេទ</string>
+    <string name="post_price_label">តម្លៃ (product_price) *</string>
+    <string name="post_price_example">ឧ. 2800</string>
+    <string name="post_quantity_label">បរិមាណ (quantity) *</string>
+    <string name="post_quantity_example">ឧ. 500</string>
+    <string name="post_location_label">ទីតាំង (location) *</string>
+    <string name="post_location_example">ឧ. ខេត្តបាត់ដំបង / ភ្នំពេញ</string>
+    <string name="post_phone_label">លេខទូរស័ព្ទ (phone_number)</string>
+    <string name="post_phone_example">ឧ. 012345678</string>
+    <string name="post_desc_label">ការពិពណ៌នា (product_description)</string>
+    <string name="post_desc_example">ឧ. គុណភាពល្អ ទើបប្រមូលផលថ្មីៗ មានសេវាដឹកជញ្ជូន...</string>
+    <string name="post_will_show_with_id">ទំនិញនឹងបង្ហាញក្រោម \"%1$s\" (farmer_id: %2$d)</string>
+    <string name="post_will_show">ទំនិញនឹងបង្ហាញជូនអ្នកទិញនៅក្រោមឈ្មោះ \"%1$s\"</string>
+
+    <!-- Store management screen -->
+    <string name="store_manage_subtitle">គ្រប់គ្រងហាង កសិដ្ឋាន និង Telegram</string>
+    <string name="store_create">បង្កើតហាង</string>
+    <string name="store_loading">កំពុងទាញទិន្នន័យហាង...</string>
+    <string name="store_empty_title">អ្នកមិនទាន់មានហាងនៅឡើយទេ</string>
+    <string name="store_empty_desc">បង្កើតឈ្មោះហាង កសិដ្ឋាន និងអាសយដ្ឋាន ដើម្បីចាប់ផ្តើមលក់កសិផល និងទទួលការជូនដំណឹងលើ Telegram។</string>
+    <string name="store_create_first">បង្កើតហាងដំបូង</string>
+    <string name="store_list_title">បញ្ជីហាង (%1$d)</string>
+    <string name="store_connected_count">ភ្ជាប់ Telegram បាន %1$d/%2$d ហាង</string>
+    <string name="store_tap_hint">ចុចលើហាងដើម្បីមើល</string>
+    <string name="store_create_new">បង្កើតហាងថ្មី</string>
+    <string name="store_telegram_connected">Telegram ភ្ជាប់រួច</string>
+    <string name="store_telegram_not_connected">មិនទាន់ភ្ជាប់ Bot</string>
+    <string name="store_delete_title">លុបហាង</string>
+    <string name="store_delete_message">តើអ្នកប្រាកដថាចង់លុប \"%1$s\" មែនទេ? សកម្មភាពនេះមិនអាចត្រឡប់ក្រោយបានទេ។</string>
+    <string name="store_edit_title">កែប្រែហាង</string>
+    <string name="store_edit_subtitle">កែសម្រួលឈ្មោះហាង កសិដ្ឋាន និងអាសយដ្ឋាន</string>
+    <string name="store_create_subtitle">បំពេញឈ្មោះហាង កសិដ្ឋាន និងអាសយដ្ឋានរបស់អ្នក</string>
+    <string name="store_name_label">ឈ្មោះហាង (store_name) *</string>
+    <string name="store_name_example">ឧ. ហាងស្រូវសុខា</string>
+    <string name="store_farm_label">ឈ្មោះកសិដ្ឋាន (farm_name) *</string>
+    <string name="store_farm_example">ឧ. កសិដ្ឋានសុខា បាត់ដំបង</string>
+    <string name="store_address_label">អាសយដ្ឋាន (address) *</string>
+    <string name="store_address_example">ឧ. ភូមិ... ឃុំ... ស្រុក... ខេត្តបាត់ដំបង</string>
+    <string name="store_error_name">សូមបញ្ចូលឈ្មោះហាង</string>
+    <string name="store_error_farm">សូមបញ្ចូលឈ្មោះកសិដ្ឋាន</string>
+    <string name="store_error_address">សូមបញ្ចូលអាសយដ្ឋាន</string>
+    <string name="store_save_changes">រក្សាទុកការកែប្រែ</string>
+
+    <!-- ViewModel messages -->
+    <string name="auth_login_success">ចូលប្រើប្រាស់ជោគជ័យ</string>
+    <string name="auth_login_error">មានបញ្ហាក្នុងការ Login</string>
+    <string name="auth_signup_success">ចុះឈ្មោះជោគជ័យ</string>
+    <string name="auth_signup_error">មានបញ្ហាក្នុងការ Signup</string>
+    <string name="auth_otp_sent">លេខកូដ OTP ត្រូវបានផ្ញើទៅអ៊ីមែលរបស់អ្នក</string>
+    <string name="auth_otp_send_error">មានបញ្ហាក្នុងការផ្ញើលេខកូដ OTP</string>
+    <string name="auth_otp_verified">ផ្ទៀងផ្ទាត់ OTP ជោគជ័យ</string>
+    <string name="auth_otp_invalid">លេខកូដ OTP មិនត្រឹមត្រូវ</string>
+    <string name="auth_profile_load_error">មិនអាចទាញព័ត៌មានអ្នកប្រើបានទេ</string>
+    <string name="product_load_failed">មិនអាចទាញទំនិញបានទេ</string>
+    <string name="product_my_load_failed">មិនអាចទាញទំនិញរបស់អ្នកបានទេ</string>
+    <string name="product_add_success">បន្ថែមផលិតផលបានជោគជ័យ</string>
+    <string name="product_add_failed_code">បន្ថែមបរាជ័យ (%1$d)</string>
+    <string name="product_add_failed">បន្ថែមបរាជ័យ</string>
+    <string name="product_update_success">កែប្រែផលិតផលបានជោគជ័យ</string>
+    <string name="product_update_failed_code">កែប្រែបរាជ័យ (%1$d)</string>
+    <string name="product_update_failed">កែប្រែបរាជ័យ</string>
+    <string name="product_delete_success">លុបផលិតផលបានជោគជ័យ</string>
+    <string name="product_delete_failed_code">លុបបរាជ័យ (%1$d)</string>
+    <string name="product_delete_failed">លុបបរាជ័យ</string>
+    <string name="store_load_failed">មិនអាចទាញទិន្នន័យហាងបានទេ</string>
+    <string name="store_create_success">បង្កើតហាងបានជោគជ័យ</string>
+    <string name="store_update_success">កែប្រែហាងបានជោគជ័យ</string>
+    <string name="store_delete_success">លុបហាងបានជោគជ័យ</string>
+    <string name="store_delete_failed">មិនអាចលុបហាងបានទេ</string>
+    <string name="store_save_failed">មានបញ្ហាក្នុងការរក្សាទុកហាង</string>
+
+    <!-- Product categories and detail fallbacks -->
+    <string name="category_rice">ស្រូវ អង្ករ</string>
+    <string name="category_vegetables">បន្លែផ្លែឈើ</string>
+    <string name="category_seeds">គ្រាប់ពូជ</string>
+    <string name="category_fertilizer">ជី និងថ្នាំកសិកម្ម</string>
+    <string name="category_other">កសិផលផ្សេងៗ</string>
+    <string name="category_general">កសិផល</string>
+    <string name="category_number">ប្រភេទ #%1$d</string>
+    <string name="detail_no_location">មិនបានបញ្ជាក់ទីតាំង</string>
+    <string name="detail_no_description">មិនមានព័ត៌មានលម្អិតសម្រាប់ផលិតផលនេះទេ។</string>
+    <string name="detail_seller_number">កសិករលេខ #%1$d</string>
+</resources>

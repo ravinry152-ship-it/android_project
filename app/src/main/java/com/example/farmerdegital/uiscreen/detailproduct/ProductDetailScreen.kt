@@ -60,6 +60,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -69,6 +70,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.example.farmerdegital.R
 import com.example.farmerdegital.data.models.Product
 import com.example.farmerdegital.data.repository.ProductRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -109,8 +111,20 @@ private fun resolveImageUrl(path: String?): String? {
     }
 }
 
+@Composable
+private fun localizedCategoryName(id: Int): String = when (id) {
+    1 -> stringResource(R.string.category_rice)
+    2 -> stringResource(R.string.category_vegetables)
+    3 -> stringResource(R.string.category_seeds)
+    4 -> stringResource(R.string.category_fertilizer)
+    5 -> stringResource(R.string.category_other)
+    else -> stringResource(R.string.category_number, id)
+}
+
 data class ProductDetailUiModel(
     val id: Int = 1,
+    val categoryId: Int = 2,
+    val farmerId: Int = 1,
     val name: String = "បន្លែស្រស់សរីរាង្គ (Fresh Organic Vegetables)",
     val categoryName: String = "បន្លែរ",
     val pricePerKg: Double = 3500.0,
@@ -124,17 +138,17 @@ data class ProductDetailUiModel(
 )
 
 private fun Product.toDetailUiModel(): ProductDetailUiModel {
-    val resolvedLocation = location.takeIf { it.isNotBlank() } ?: "មិនបានបញ្ជាក់ទីតាំង"
     return ProductDetailUiModel(
         id = id,
+        categoryId = category,
+        farmerId = farmerId,
         name = productName,
         categoryName = categoryName(category),
         pricePerKg = productPrice.toDoubleOrNull() ?: 0.0,
         stockKg = quantity,
-        description = productDescription.takeIf { it.isNotBlank() }
-            ?: "មិនមានព័ត៌មានលម្អិតសម្រាប់ផលិតផលនេះទេ។",
-        sellerName = storeName?.takeIf { it.isNotBlank() } ?: "កសិករលេខ #$farmerId",
-        sellerLocation = resolvedLocation,
+        description = productDescription,
+        sellerName = storeName.orEmpty(),
+        sellerLocation = location,
         phoneNumber = phoneNumber,
         imageUrl = resolveImageUrl(productImage),
         isVerified = true
@@ -177,7 +191,7 @@ class ProductDetailViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = error.message ?: "រកមិនឃើញព័ត៌មានទំនិញទេ"
+                            error = error.message
                         )
                     }
                 }
@@ -228,7 +242,7 @@ fun ProductDetailRoute(
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = uiState.error ?: "រកមិនឃើញព័ត៌មានទំនិញទេ",
+                    text = uiState.error ?: stringResource(id = R.string.detail_not_found),
                     color = TextSecondary,
                     fontSize = 14.sp
                 )
@@ -237,7 +251,7 @@ fun ProductDetailRoute(
                     onClick = { productDetailViewModel.loadProduct(productId, force = true) },
                     colors = ButtonDefaults.buttonColors(containerColor = FarmGreenPrimary)
                 ) {
-                    Text("ព្យាយាមម្តងទៀត")
+                    Text(stringResource(id = R.string.detail_retry))
                 }
             }
         }
@@ -369,7 +383,7 @@ fun ProductDetailScreen(
                         color = FarmGreenPrimary
                     ) {
                         Text(
-                            text = product.categoryName,
+                            text = localizedCategoryName(product.categoryId),
                             color = Color.White,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -382,7 +396,7 @@ fun ProductDetailScreen(
                         color = Color.White.copy(alpha = 0.94f)
                     ) {
                         Text(
-                            text = "ស្តុក: ${product.stockKg} kg",
+                            text = stringResource(id = R.string.detail_stock, product.stockKg),
                             color = TextPrimary,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -429,7 +443,7 @@ fun ProductDetailScreen(
                             color = FarmGreenLight
                         ) {
                             Text(
-                                text = if (product.stockKg > 0) "មានក្នុងស្តុក" else "អស់ពីស្តុក",
+                                text = if (product.stockKg > 0) stringResource(id = R.string.detail_in_stock) else stringResource(id = R.string.detail_out_of_stock),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = FarmGreenPrimary,
@@ -458,7 +472,7 @@ fun ProductDetailScreen(
                     Spacer(modifier = Modifier.height(18.dp))
 
                     Text(
-                        text = "ព័ត៌មានលម្អិតទំនិញ",
+                        text = stringResource(id = R.string.detail_info_title),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
@@ -467,7 +481,7 @@ fun ProductDetailScreen(
                     Spacer(modifier = Modifier.height(6.dp))
 
                     Text(
-                        text = product.description,
+                        text = product.description.ifBlank { stringResource(R.string.detail_no_description) },
                         fontSize = 14.sp,
                         lineHeight = 21.sp,
                         color = TextSecondary
@@ -509,7 +523,9 @@ fun ProductDetailScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        text = product.sellerName,
+                                        text = product.sellerName.ifBlank {
+                                            stringResource(R.string.detail_seller_number, product.farmerId)
+                                        },
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = TextPrimary,
@@ -538,7 +554,7 @@ fun ProductDetailScreen(
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        text = product.sellerLocation,
+                                        text = product.sellerLocation.ifBlank { stringResource(R.string.detail_no_location) },
                                         fontSize = 12.sp,
                                         color = TextSecondary,
                                         maxLines = 1,
@@ -648,13 +664,13 @@ private fun ProductDetailBottomBar(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Forum,
-                    contentDescription = "ទំនាក់ទំនងកសិករ",
+                    contentDescription = stringResource(id = R.string.detail_contact_farmer),
                     tint = Color.White,
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "ទំនាក់ទំនងកសិករ",
+                    text = stringResource(id = R.string.detail_contact_farmer),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,

@@ -1,6 +1,7 @@
 package com.example.farmerdegital.uiscreen.product
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -67,6 +68,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -87,7 +89,7 @@ private val AccentGreenDark = Color(0xFF145A32)
 
 data class MarketCategoryItem(
     val id: String,
-    val title: String,
+    @StringRes val title: Int,
     val filterKey: String,
     @param:DrawableRes val imageRes: Int? = null,
     val imageUrl: String? = null,
@@ -109,34 +111,34 @@ data class PopularMarketItem(
 private val defaultCategories = listOf(
     MarketCategoryItem(
         id = "1",
-        title = "ទាំងអស់",
+        title = R.string.market_cat_all,
         filterKey = "Fruits",
         circleColor = Color(0xFFFFF6E5)
     ),
     MarketCategoryItem(
         id = "2",
-        title = "ផ្លែឈឺ",
+        title = R.string.market_cat_fruits,
         filterKey = "Fruits",
         imageRes = R.drawable.fruite,
         circleColor = Color(0xFFFFF6E5)
     ),
     MarketCategoryItem(
         id = "3",
-        title = "ស្រូវអង្ករ",
+        title = R.string.market_cat_rice,
         filterKey = "Dairy",
         imageRes = R.drawable.rice,
         circleColor = Color(0xFFEAF4FF)
     ),
     MarketCategoryItem(
         id = "4",
-        title = "បន្លែរ",
+        title = R.string.market_cat_vegetables,
         filterKey = "Vegetables",
         imageRes = R.drawable.vegettabkes,
         circleColor = Color(0xFFE9F8EE)
     ),
     MarketCategoryItem(
         id = "5",
-        title = "សាច់",
+        title = R.string.market_cat_meat,
         filterKey = "Meat",
         imageRes = R.drawable.meat,
         circleColor = Color(0xFFFFEFEF)
@@ -297,7 +299,7 @@ fun MarKetScreen(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "ទំនិញថ្មីៗ",
+                        text = stringResource(id = R.string.market_new_products),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF17211B)
@@ -307,7 +309,7 @@ fun MarKetScreen(
 
                 if (filteredItems.size > 4) {
                     Text(
-                        text = if (showAllItems) "បង្ហាញតិច" else "មើលបន្ថែម (${filteredItems.size})",
+                        text = if (showAllItems) stringResource(id = R.string.market_show_less) else stringResource(id = R.string.market_see_more, filteredItems.size),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = AccentGreen,
@@ -343,7 +345,7 @@ fun MarKetScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = uiState.errorMessage ?: "មិនអាចទាញទិន្នន័យបានទេ",
+                            text = uiState.errorMessage ?: stringResource(id = R.string.market_load_error),
                             color = Color(0xFFC62828),
                             style = MaterialTheme.typography.bodyMedium
                         )
@@ -352,7 +354,7 @@ fun MarKetScreen(
                             onClick = { productViewModel.loadProducts() },
                             colors = ButtonDefaults.buttonColors(containerColor = AccentGreen)
                         ) {
-                            Text("ព្យាយាមម្តងទៀត")
+                            Text(stringResource(id = R.string.market_retry))
                         }
                     }
                 }
@@ -365,7 +367,7 @@ fun MarKetScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "រកមិនឃើញទំនិញទេ",
+                            text = stringResource(id = R.string.market_no_results),
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color(0xFF6E7771)
                         )
@@ -377,7 +379,7 @@ fun MarKetScreen(
                                     searchQuery = ""
                                 }
                             ) {
-                                Text("សម្អាត filter")
+                                Text(stringResource(id = R.string.market_clear_filter))
                             }
                         }
                     }
@@ -490,14 +492,14 @@ private fun MarketTopAppBar(
 
                         Column {
                             Text(
-                                text = "មេីលទំនិញទាំងអស់",
+                                text = stringResource(id = R.string.market_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontSize = 19.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
                             )
                             Text(
-                                text = "Farmer Digital Market",
+                                text = stringResource(id = R.string.market_subtitle),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Color.White.copy(alpha = 0.85f)
                             )
@@ -533,7 +535,7 @@ private fun MarketTopAppBar(
                         .padding(horizontal = 16.dp),
                     placeholder = {
                         Text(
-                            text = "ស្វែងរកទំនិញកសិកម្ម...",
+                            text = stringResource(id = R.string.market_search_hint),
                             color = Color(0xFF7B847E),
                             style = MaterialTheme.typography.bodyMedium
                         )
@@ -625,7 +627,7 @@ private fun MarketTopAppBar(
                                         category.imageRes != null -> {
                                             Image(
                                                 painter = painterResource(id = category.imageRes),
-                                                contentDescription = category.title,
+                                                contentDescription = stringResource(id = category.title),
                                                 contentScale = ContentScale.Crop,
                                                 modifier = Modifier
                                                     .fillMaxSize()
@@ -636,7 +638,7 @@ private fun MarketTopAppBar(
                                         !category.imageUrl.isNullOrBlank() -> {
                                             AsyncImage(
                                                 model = category.imageUrl,
-                                                contentDescription = category.title,
+                                                contentDescription = stringResource(id = category.title),
                                                 contentScale = ContentScale.Crop,
                                                 modifier = Modifier
                                                     .fillMaxSize()
@@ -647,7 +649,7 @@ private fun MarketTopAppBar(
                                         else -> {
                                             Icon(
                                                 imageVector = Icons.Outlined.Eco,
-                                                contentDescription = category.title,
+                                                contentDescription = stringResource(id = category.title),
                                                 tint = category.iconTint,
                                                 modifier = Modifier.size(30.dp)
                                             )
@@ -659,7 +661,7 @@ private fun MarketTopAppBar(
                             Spacer(modifier = Modifier.height(6.dp))
 
                             Text(
-                                text = category.title,
+                                text = stringResource(id = category.title),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
                                 color = if (isSelected) AccentGreenDark else Color(0xFF1F2A24),

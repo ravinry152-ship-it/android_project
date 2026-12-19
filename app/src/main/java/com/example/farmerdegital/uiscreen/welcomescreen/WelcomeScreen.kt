@@ -1,6 +1,7 @@
 package com.example.farmerdegital.uiscreen.welcomescreen
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -67,6 +68,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -76,31 +78,10 @@ import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
 
 private data class WelcomePage(
-    val badge: String,
-    val title: String,
-    val description: String,
+    @StringRes val badge: Int,
+    @StringRes val title: Int,
+    @StringRes val description: Int,
     @DrawableRes val imageRes: Int
-)
-
-private val welcomePages = listOf(
-    WelcomePage(
-        badge = "កសិកម្មទំនើប",
-        title = "គ្រប់គ្រងកសិដ្ឋាន\nងាយស្រួលជាងមុន",
-        description = "តាមដានការដាំដុះ ការប្រើប្រាស់ជី និងកត់ត្រាទិន្នផលកសិកម្មរបស់អ្នកបានគ្រប់ពេលវេលា។",
-        imageRes = R.drawable.img_4
-    ),
-    WelcomePage(
-        badge = "ទីផ្សារផ្ទាល់",
-        title = "លក់កសិផលផ្ទាល់\nទៅកាន់ទីផ្សារ",
-        description = "ភ្ជាប់កសិករដោយផ្ទាល់ជាមួយអ្នកទិញ និងឈ្មួញកណ្តាល ទទួលបានតម្លៃសមរម្យ និងតម្លាភាព។",
-        imageRes = R.drawable.img_6
-    ),
-    WelcomePage(
-        badge = "ព័ត៌មានកសិកម្ម",
-        title = "ទទួលបានព័ត៌មាន\nនិងបច្ចេកទេសថ្មីៗ",
-        description = "ស្វែងយល់ពីតម្លៃទីផ្សារ ការព្យាករណ៍អាកាសធាតុ និងវិធីសាស្ត្រដាំដុះដែលមានប្រសិទ្ធភាព។",
-        imageRes = R.drawable.img_5
-    )
 )
 
 @Composable
@@ -108,6 +89,26 @@ fun WelcomeScreen(
     onGetStarted: () -> Unit = {},
     onSkip: () -> Unit = onGetStarted
 ) {
+    val welcomePages = listOf(
+        WelcomePage(
+            badge = R.string.welcome_badge_1,
+            title = R.string.welcome_title_1,
+            description = R.string.welcome_desc_1,
+            imageRes = R.drawable.img_4
+        ),
+        WelcomePage(
+            badge = R.string.welcome_badge_2,
+            title = R.string.welcome_title_2,
+            description = R.string.welcome_desc_2,
+            imageRes = R.drawable.img_6
+        ),
+        WelcomePage(
+            badge = R.string.welcome_badge_3,
+            title = R.string.welcome_title_3,
+            description = R.string.welcome_desc_3,
+            imageRes = R.drawable.img_5
+        )
+    )
     val pagerState = rememberPagerState(pageCount = { welcomePages.size })
     val scope = rememberCoroutineScope()
     val isLastPage = pagerState.currentPage == welcomePages.lastIndex
@@ -205,7 +206,7 @@ fun WelcomeScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "FARMER DIGITAL",
+                    text = stringResource(id = R.string.welcome_brand),
                     color = Color(0xFFD4E157),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
@@ -218,7 +219,7 @@ fun WelcomeScreen(
                     exit = fadeOut(tween(200)) + slideOutVertically { -it / 2 }
                 ) {
                     Text(
-                        text = "រំលង",
+                        text = stringResource(id = R.string.welcome_skip),
                         color = Color.White.copy(alpha = 0.85f),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
@@ -238,6 +239,9 @@ fun WelcomeScreen(
                     .fillMaxWidth()
             ) { pageIndex ->
                 val page = welcomePages[pageIndex]
+                val badgeText = stringResource(id = page.badge)
+                val titleText = stringResource(id = page.title)
+                val descriptionText = stringResource(id = page.description)
                 val pageOffsetSigned = (pagerState.currentPage - pageIndex) + pagerState.currentPageOffsetFraction
                 val pageOffsetAbs = pageOffsetSigned.absoluteValue
 
@@ -293,7 +297,7 @@ fun WelcomeScreen(
                         ) {
                             Image(
                                 painter = painterResource(id = page.imageRes),
-                                contentDescription = page.title,
+                                contentDescription = titleText,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -323,7 +327,7 @@ fun WelcomeScreen(
 
                     // Animated Badge
                     AnimatedContent(
-                        targetState = page.badge,
+                        targetState = badgeText,
                         transitionSpec = {
                             (fadeIn(tween(260)) + slideInVertically { it / 2 }) togetherWith
                                     (fadeOut(tween(180)) + slideOutVertically { -it / 2 })
@@ -350,7 +354,7 @@ fun WelcomeScreen(
 
                     // Animated Title
                     AnimatedContent(
-                        targetState = page.title,
+                        targetState = titleText,
                         transitionSpec = {
                             (fadeIn(tween(320, delayMillis = 60)) + slideInVertically { it / 3 }) togetherWith
                                     (fadeOut(tween(200)) + slideOutVertically { -it / 3 })
@@ -371,7 +375,7 @@ fun WelcomeScreen(
 
                     // Animated Description
                     AnimatedContent(
-                        targetState = page.description,
+                        targetState = descriptionText,
                         transitionSpec = {
                             (fadeIn(tween(360, delayMillis = 120)) + slideInVertically { it / 4 }) togetherWith
                                     (fadeOut(tween(220)) + slideOutVertically { -it / 4 })
@@ -476,7 +480,7 @@ fun WelcomeScreen(
                             }
                     ) {
                         Text(
-                            text = "បន្ទាប់",
+                            text = stringResource(id = R.string.welcome_next),
                             color = Color.White,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold
@@ -531,7 +535,7 @@ fun WelcomeScreen(
                         }
                 ) {
                     AnimatedContent(
-                        targetState = if (isLastPage) "ចាប់ផ្តើមប្រើប្រាស់" else "ចូលប្រើភ្លាម",
+                        targetState = if (isLastPage) stringResource(id = R.string.welcome_start) else stringResource(id = R.string.welcome_login_now),
                         transitionSpec = {
                             (fadeIn(tween(220)) + slideInVertically { it / 3 }) togetherWith
                                     (fadeOut(tween(180)) + slideOutVertically { -it / 3 })

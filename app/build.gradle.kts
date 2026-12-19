@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    id("com.google.gms.google-services") version "4.6.0" apply false
 }
 
 android {
@@ -83,6 +84,11 @@ dependencies {
     implementation("androidx.core:core-splashscreen:1.0.1")
     // ViewModel Compose
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.6")
+    //  chane  version 35.5.0 to  34.19.0
+    implementation(
+        platform("com.google.firebase:firebase-bom:34.19.0")
+    )
+    implementation("com.google.firebase:firebase-auth")
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
@@ -92,4 +98,5 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation("androidx.datastore:datastore-preferences:1.1.1")
+
 }

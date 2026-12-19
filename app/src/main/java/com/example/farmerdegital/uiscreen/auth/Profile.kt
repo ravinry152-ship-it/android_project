@@ -28,12 +28,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.example.farmerdegital.R
 
 // Agriculture-inspired color palette
 private val PrimaryGreen = Color(0xFF2E7D32)
@@ -94,20 +96,20 @@ fun Profile(
 
     val (displayName, displayLocation, isVerified, avatarUrl) = when (val state = userState) {
         is UserProfileUiState.Success -> ProfileHeaderData(
-            name = state.user.username.ifBlank { "Unknown Farmer" },
-            location = state.user.location.ifBlank { "Cambodia" },
+            name = state.user.username.ifBlank { stringResource(id = R.string.profile_unknown_farmer) },
+            location = state.user.location.ifBlank { stringResource(id = R.string.profile_cambodia) },
             isVerified = state.user.isVerified,
             avatarUrl = null // ប្តូរទៅ state.user.avatarUrl បើ User model មាន field នេះ
         )
         is UserProfileUiState.Loading -> ProfileHeaderData(
-            name = "Loading...",
-            location = "Loading...",
+            name = stringResource(id = R.string.profile_loading),
+            location = stringResource(id = R.string.profile_loading),
             isVerified = false,
             avatarUrl = null
         )
         is UserProfileUiState.Error -> ProfileHeaderData(
             name = "Sokha Chan",
-            location = "Battambang, Cambodia",
+            location = stringResource(id = R.string.profile_default_location),
             isVerified = false,
             avatarUrl = null
         )
@@ -121,7 +123,7 @@ fun Profile(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Farmer Profile",
+                        text = stringResource(id = R.string.profile_title),
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp,
                         color = TextPrimary
@@ -202,14 +204,14 @@ fun Profile(
                         modifier = Modifier.weight(1f)
                     )
                     TextButton(onClick = { authViewModel.fetchUserProfile() }) {
-                        Text("Retry", color = PrimaryGreen, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(id = R.string.profile_retry), color = PrimaryGreen, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            SectionHeader(title = "Preferences & Support")
+            SectionHeader(title = stringResource(id = R.string.profile_preferences))
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -219,8 +221,8 @@ fun Profile(
                 Column {
                     ProfileMenuItem(
                         icon = Icons.Default.Language,
-                        title = "Language",
-                        subtitle = "English (US)",
+                        title = stringResource(id = R.string.profile_language),
+                        subtitle = stringResource(id = R.string.profile_language_subtitle),
                         onClick = onLanguageClick
                     )
                     HorizontalDivider(
@@ -229,8 +231,8 @@ fun Profile(
                     )
                     ProfileSwitchItem(
                         icon = Icons.Default.NotificationsActive,
-                        title = "Weather & Crop Alerts",
-                        subtitle = "Daily forecast & pest warnings",
+                        title = stringResource(id = R.string.profile_weather_alerts),
+                        subtitle = stringResource(id = R.string.profile_weather_subtitle),
                         checked = notificationsEnabled,
                         onCheckedChange = { notificationsEnabled = it }
                     )
@@ -240,8 +242,8 @@ fun Profile(
                     )
                     ProfileMenuItem(
                         icon = Icons.AutoMirrored.Filled.HelpOutline,
-                        title = "Agronomist Help & Support",
-                        subtitle = "FAQs & live expert chat",
+                        title = stringResource(id = R.string.profile_help),
+                        subtitle = stringResource(id = R.string.profile_help_subtitle),
                         onClick = onHelpClick
                     )
                 }
@@ -267,7 +269,7 @@ fun Profile(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Log Out",
+                    text = stringResource(id = R.string.profile_logout),
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 16.sp
                 )
@@ -275,7 +277,7 @@ fun Profile(
 
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "Farmer Digital v1.0.4",
+                text = stringResource(id = R.string.profile_version),
                 fontSize = 12.sp,
                 color = TextSecondary
             )
@@ -286,8 +288,8 @@ fun Profile(
     if (showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
-            title = { Text("Log Out", fontWeight = FontWeight.Bold) },
-            text = { Text("Are you sure you want to log out of your Farmer Digital account?") },
+            title = { Text(stringResource(id = R.string.profile_logout_title), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(id = R.string.profile_logout_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -297,12 +299,12 @@ fun Profile(
                         }
                     }
                 ) {
-                    Text("Log Out", color = Color(0xFFD32F2F), fontWeight = FontWeight.Bold)
+                    Text(stringResource(id = R.string.profile_logout), color = Color(0xFFD32F2F), fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showLogoutDialog = false }) {
-                    Text("Cancel", color = TextSecondary)
+                    Text(stringResource(id = R.string.profile_cancel), color = TextSecondary)
                 }
             }
         )
@@ -447,7 +449,7 @@ private fun FarmerHeaderCard(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
-                    text = if (isUploading) "Uploading photo..." else "Tap photo to upload",
+                    text = if (isUploading) stringResource(id = R.string.profile_uploading_photo) else stringResource(id = R.string.profile_tap_photo),
                     fontSize = 12.sp,
                     color = TextSecondary,
                     modifier = Modifier.clickable(enabled = !isUploading, onClick = onPickImageClick)

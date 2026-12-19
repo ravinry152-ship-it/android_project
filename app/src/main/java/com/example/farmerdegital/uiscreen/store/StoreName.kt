@@ -66,6 +66,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,6 +74,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.farmerdegital.R
 import com.example.farmerdegital.data.models.FarmerShop
 import kotlinx.coroutines.launch
 
@@ -180,7 +182,7 @@ private fun StoreNameContent(
                     title = {
                         Column {
                             Text(
-                                text = "ហាងរបស់ខ្ញុំ",
+                                text = stringResource(R.string.store_my_shop),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 19.sp,
                                 color = TextPrimary,
@@ -188,7 +190,7 @@ private fun StoreNameContent(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = "គ្រប់គ្រងហាង កសិដ្ឋាន និង Telegram",
+                                text = stringResource(R.string.store_manage_subtitle),
                                 fontSize = 11.sp,
                                 color = TextSecondary,
                                 maxLines = 1,
@@ -246,7 +248,7 @@ private fun StoreNameContent(
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = "បង្កើតហាង",
+                                    text = stringResource(R.string.store_create),
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
@@ -283,7 +285,7 @@ private fun StoreNameContent(
                             CircularProgressIndicator(color = FarmGreenPrimary)
                             Spacer(modifier = Modifier.height(12.dp))
                             Text(
-                                text = "កំពុងទាញទិន្នន័យហាង...",
+                                text = stringResource(R.string.store_loading),
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = TextSecondary
@@ -384,7 +386,7 @@ private fun StoreNameContent(
             },
             title = {
                 Text(
-                    text = "លុបហាង",
+                    text = stringResource(R.string.store_delete_title),
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
                     color = TextPrimary,
@@ -393,7 +395,10 @@ private fun StoreNameContent(
             },
             text = {
                 Text(
-                    text = "តើអ្នកប្រាកដថាចង់លុប \"${targetDelete.storeName.ifBlank { targetDelete.farmName }}\" មែនទេ? សកម្មភាពនេះមិនអាចត្រឡប់ក្រោយបានទេ។",
+                    text = stringResource(
+                        R.string.store_delete_message,
+                        targetDelete.storeName.ifBlank { targetDelete.farmName }
+                    ),
                     fontSize = 13.sp,
                     lineHeight = 20.sp,
                     color = TextSecondary,
@@ -413,7 +418,7 @@ private fun StoreNameContent(
                     )
                 ) {
                     Text(
-                        text = "លុបហាង",
+                        text = stringResource(R.string.store_delete_title),
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )
@@ -426,7 +431,7 @@ private fun StoreNameContent(
                     border = BorderStroke(1.dp, BorderLight)
                 ) {
                     Text(
-                        text = "បោះបង់",
+                        text = stringResource(R.string.post_cancel),
                         color = TextSecondary,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 13.sp
@@ -483,7 +488,7 @@ private fun EmptyStoreState(
             Spacer(modifier = Modifier.height(18.dp))
 
             Text(
-                text = "អ្នកមិនទាន់មានហាងនៅឡើយទេ",
+                text = stringResource(R.string.store_empty_title),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary,
@@ -493,7 +498,7 @@ private fun EmptyStoreState(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "បង្កើតឈ្មោះហាង កសិដ្ឋាន និងអាសយដ្ឋាន ដើម្បីចាប់ផ្តើមលក់កសិផល និងទទួលការជូនដំណឹងលើ Telegram។",
+                text = stringResource(R.string.store_empty_desc),
                 fontSize = 13.sp,
                 lineHeight = 20.sp,
                 color = TextSecondary,
@@ -520,7 +525,7 @@ private fun EmptyStoreState(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "បង្កើតហាងដំបូង",
+                    text = stringResource(R.string.store_create_first),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -560,13 +565,13 @@ private fun ShopListContent(
                 ) {
                     Column {
                         Text(
-                            text = "បញ្ជីហាង (${shops.size})",
+                            text = stringResource(R.string.store_list_title, shops.size),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = TextPrimary
                         )
                         Text(
-                            text = "ភ្ជាប់ Telegram បាន $connectedCount/${shops.size} ហាង",
+                            text = stringResource(R.string.store_connected_count, connectedCount, shops.size),
                             fontSize = 12.sp,
                             color = TextSecondary
                         )
@@ -577,7 +582,7 @@ private fun ShopListContent(
                         color = FarmGreenLight
                     ) {
                         Text(
-                            text = "ចុចលើហាងដើម្បីមើល",
+                            text = stringResource(R.string.store_tap_hint),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = FarmGreenDark,
@@ -618,7 +623,7 @@ private fun ShopListContent(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "បង្កើតហាងថ្មី",
+                    text = stringResource(R.string.store_create_new),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -758,7 +763,7 @@ private fun FarmerShopCard(
                         )
                         Spacer(modifier = Modifier.width(5.dp))
                         Text(
-                            text = if (shop.telegramConnected) "Telegram ភ្ជាប់រួច" else "មិនទាន់ភ្ជាប់ Bot",
+                            text = if (shop.telegramConnected) stringResource(R.string.store_telegram_connected) else stringResource(R.string.store_telegram_not_connected),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = if (shop.telegramConnected) TelegramBlue else FarmAmberText,
@@ -822,6 +827,10 @@ private fun FarmerShopFormSheet(
     var farmNameError by remember(initialShop) { mutableStateOf<String?>(null) }
     var addressError by remember(initialShop) { mutableStateOf<String?>(null) }
 
+    val errorStoreName = stringResource(R.string.store_error_name)
+    val errorFarmName = stringResource(R.string.store_error_farm)
+    val errorAddress = stringResource(R.string.store_error_address)
+
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = FarmGreenPrimary,
         unfocusedBorderColor = BorderLight,
@@ -853,16 +862,16 @@ private fun FarmerShopFormSheet(
             Spacer(modifier = Modifier.width(30.dp))
             Column {
                 Text(
-                    text = if (isEdit) "កែប្រែហាង" else "បង្កើតហាងថ្មី",
+                    text = if (isEdit) stringResource(R.string.store_edit_title) else stringResource(R.string.store_create_new),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary
                 )
                 Text(
                     text = if (isEdit) {
-                        "កែសម្រួលឈ្មោះហាង កសិដ្ឋាន និងអាសយដ្ឋាន"
+                        stringResource(R.string.store_edit_subtitle)
                     } else {
-                        "បំពេញឈ្មោះហាង កសិដ្ឋាន និងអាសយដ្ឋានរបស់អ្នក"
+                        stringResource(R.string.store_create_subtitle)
                     },
                     fontSize = 12.sp,
                     color = TextSecondary
@@ -899,8 +908,8 @@ private fun FarmerShopFormSheet(
                 }
             },
             enabled = !isSubmitting,
-            label = { Text("ឈ្មោះហាង (store_name) *") },
-            placeholder = { Text("ឧ. ហាងស្រូវសុខា") },
+            label = { Text(stringResource(R.string.store_name_label)) },
+            placeholder = { Text(stringResource(R.string.store_name_example)) },
             isError = storeNameError != null,
             supportingText = {
                 Row(
@@ -932,8 +941,8 @@ private fun FarmerShopFormSheet(
                 farmNameError = null
             },
             enabled = !isSubmitting,
-            label = { Text("ឈ្មោះកសិដ្ឋាន (farm_name) *") },
-            placeholder = { Text("ឧ. កសិដ្ឋានសុខា បាត់ដំបង") },
+            label = { Text(stringResource(R.string.store_farm_label)) },
+            placeholder = { Text(stringResource(R.string.store_farm_example)) },
             isError = farmNameError != null,
             supportingText = {
                 if (farmNameError != null) {
@@ -955,8 +964,8 @@ private fun FarmerShopFormSheet(
                 addressError = null
             },
             enabled = !isSubmitting,
-            label = { Text("អាសយដ្ឋាន (address) *") },
-            placeholder = { Text("ឧ. ភូមិ... ឃុំ... ស្រុក... ខេត្តបាត់ដំបង") },
+            label = { Text(stringResource(R.string.store_address_label)) },
+            placeholder = { Text(stringResource(R.string.store_address_example)) },
             isError = addressError != null,
             supportingText = {
                 if (addressError != null) {
@@ -988,7 +997,7 @@ private fun FarmerShopFormSheet(
                     .height(48.dp)
             ) {
                 Text(
-                    text = "បោះបង់",
+                    text = stringResource(R.string.post_cancel),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = TextSecondary
@@ -1001,9 +1010,9 @@ private fun FarmerShopFormSheet(
                     val trimmedFarm = farmName.trim()
                     val trimmedAddress = address.trim()
 
-                    storeNameError = if (trimmedStore.isEmpty()) "សូមបញ្ចូលឈ្មោះហាង" else null
-                    farmNameError = if (trimmedFarm.isEmpty()) "សូមបញ្ចូលឈ្មោះកសិដ្ឋាន" else null
-                    addressError = if (trimmedAddress.isEmpty()) "សូមបញ្ចូលអាសយដ្ឋាន" else null
+                    storeNameError = if (trimmedStore.isEmpty()) errorStoreName else null
+                    farmNameError = if (trimmedFarm.isEmpty()) errorFarmName else null
+                    addressError = if (trimmedAddress.isEmpty()) errorAddress else null
 
                     if (storeNameError == null && farmNameError == null && addressError == null) {
                         onSubmit(trimmedFarm, trimmedStore, trimmedAddress)
@@ -1027,7 +1036,7 @@ private fun FarmerShopFormSheet(
                     )
                 } else {
                     Text(
-                        text = if (isEdit) "រក្សាទុកការកែប្រែ" else "បង្កើតហាង",
+                        text = if (isEdit) stringResource(R.string.store_save_changes) else stringResource(R.string.store_create),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )

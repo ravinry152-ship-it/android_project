@@ -59,6 +59,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -68,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.example.farmerdegital.R
 import com.example.farmerdegital.data.models.Product
 import com.example.farmerdegital.uiscreen.product.ProductViewModel
 
@@ -106,9 +108,28 @@ private val productCategories = listOf(
 private fun categoryName(id: Int): String =
     productCategories.getOrNull(id - 1) ?: "ប្រភេទ #$id"
 
+private val productCategoriesEnglish = listOf(
+    "Rice & Paddy",
+    "Vegetables & Fruits",
+    "Seeds",
+    "Fertilizer & Pesticides",
+    "Other Farm Products"
+)
+
+@Composable
+private fun localizedCategoryName(id: Int): String = when (id) {
+    1 -> stringResource(id = R.string.category_rice)
+    2 -> stringResource(id = R.string.category_vegetables)
+    3 -> stringResource(id = R.string.category_seeds)
+    4 -> stringResource(id = R.string.category_fertilizer)
+    5 -> stringResource(id = R.string.category_other)
+    else -> stringResource(id = R.string.category_number, id)
+}
+
 private fun categoryIdFromName(name: String, fallback: Int): Int {
     val trimmed = name.trim()
-    val index = productCategories.indexOfFirst { it == trimmed }
+    val khmerIndex = productCategories.indexOfFirst { it == trimmed }
+    val index = if (khmerIndex >= 0) khmerIndex else productCategoriesEnglish.indexOfFirst { it == trimmed }
     return when {
         index >= 0 -> index + 1
         trimmed.toIntOrNull() != null -> trimmed.toInt()
@@ -184,7 +205,7 @@ private fun OwnerProduct.toFullUpdatePayload(original: Product?): Product {
 @Composable
 fun ManageProductsScreen(
     viewModel: ProductViewModel = viewModel(),
-    storeName: String = "ហាងរបស់ខ្ញុំ",
+    storeName: String? = null,
     filterByFarmerId: Int? = null,
     onNavigateBack: () -> Unit = {}
 ) {
@@ -251,13 +272,15 @@ fun ManageProductsScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductList(
-    storeName: String = "ហាងរបស់ខ្ញុំ",
+    storeName: String? = null,
     products: List<OwnerProduct> = emptyList(),
     isLoading: Boolean = false,
     onNavigateBack: () -> Unit = {},
     onProductUpdated: (OwnerProduct) -> Unit = {},
     onProductDeleted: (OwnerProduct) -> Unit = {}
 ) {
+    val resolvedStoreName = storeName?.takeIf { it.isNotBlank() }
+        ?: stringResource(id = R.string.store_my_shop)
     var editingProduct by remember { mutableStateOf<OwnerProduct?>(null) }
     var productToDelete by remember { mutableStateOf<OwnerProduct?>(null) }
 
@@ -270,13 +293,13 @@ fun ProductList(
                 title = {
                     Column {
                         Text(
-                            text = "គ្រប់គ្រងទំនិញ",
+                            text = stringResource(id = R.string.manage_title),
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp,
                             color = TextPrimary
                         )
                         Text(
-                            text = "$storeName • ${products.size} មុខទំនិញ",
+                            text = stringResource(id = R.string.manage_subtitle, resolvedStoreName, products.size),
                             fontSize = 12.sp,
                             color = TextSecondary
                         )
@@ -364,7 +387,7 @@ fun ProductList(
             containerColor = Color.White,
             title = {
                 Text(
-                    text = "លុបទំនិញ",
+                    text = stringResource(id = R.string.manage_delete_title),
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
                     color = TextPrimary
@@ -372,7 +395,7 @@ fun ProductList(
             },
             text = {
                 Text(
-                    text = "តើអ្នកប្រាកដថាចង់លុប \"${targetDelete.productName}\" ចេញពីបញ្ជីមែនទេ?",
+                    text = stringResource(id = R.string.manage_delete_message, targetDelete.productName),
                     fontSize = 14.sp,
                     color = TextSecondary
                 )
@@ -385,7 +408,7 @@ fun ProductList(
                     }
                 ) {
                     Text(
-                        text = "លុប",
+                        text = stringResource(id = R.string.manage_delete),
                         color = FarmCoralCta,
                         fontWeight = FontWeight.Bold
                     )
@@ -394,7 +417,7 @@ fun ProductList(
             dismissButton = {
                 TextButton(onClick = { productToDelete = null }) {
                     Text(
-                        text = "បោះបង់",
+                        text = stringResource(id = R.string.manage_cancel),
                         color = TextSecondary,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -439,7 +462,7 @@ private fun EmptyManageProductState(modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "មិនទាន់មានទំនិញសម្រាប់គ្រប់គ្រងទេ",
+                text = stringResource(id = R.string.manage_empty_title),
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary,
@@ -449,7 +472,7 @@ private fun EmptyManageProductState(modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "នៅពេលមានទំនិញក្នុងហាង អ្នកអាចកែប្រែព័ត៌មាន តម្លៃ ស្តុក ឬលុបទំនិញចេញបាននៅទីនេះ។",
+                text = stringResource(id = R.string.manage_empty_desc),
                 fontSize = 13.sp,
                 lineHeight = 19.sp,
                 color = TextSecondary,
@@ -511,7 +534,7 @@ private fun OwnerProductCard(
                     color = FarmGreenLight
                 ) {
                     Text(
-                        text = product.category,
+                        text = localizedCategoryName(product.categoryId),
                         fontSize = 10.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = FarmGreenPrimary,
@@ -542,7 +565,7 @@ private fun OwnerProductCard(
                 Spacer(modifier = Modifier.height(2.dp))
 
                 Text(
-                    text = "ស្តុក៖ ${product.quantity} ${product.unit}",
+                    text = stringResource(id = R.string.manage_stock, product.quantity, product.unit),
                     fontSize = 12.sp,
                     color = TextSecondary
                 )
@@ -608,7 +631,8 @@ private fun UpdateProductSheet(
     var price by remember(product) { mutableStateOf(product.productPrice) }
     var quantity by remember(product) { mutableStateOf(product.quantity) }
     var unit by remember(product) { mutableStateOf(product.unit) }
-    var category by remember(product) { mutableStateOf(product.category) }
+    val initialCategoryLabel = localizedCategoryName(product.categoryId)
+    var category by remember(product, initialCategoryLabel) { mutableStateOf(initialCategoryLabel) }
     var description by remember(product) { mutableStateOf(product.description) }
     var location by remember(product) { mutableStateOf(product.location) }
     var phoneNumber by remember(product) { mutableStateOf(product.phoneNumber) }
@@ -616,6 +640,9 @@ private fun UpdateProductSheet(
     var nameError by remember { mutableStateOf<String?>(null) }
     var priceError by remember { mutableStateOf<String?>(null) }
     var quantityError by remember { mutableStateOf<String?>(null) }
+    val errorNameRequired = stringResource(id = R.string.manage_error_name)
+    val errorPriceRequired = stringResource(id = R.string.manage_error_price)
+    val errorQuantityRequired = stringResource(id = R.string.manage_error_quantity)
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = FarmGreenPrimary,
@@ -630,14 +657,14 @@ private fun UpdateProductSheet(
             .padding(horizontal = 20.dp, vertical = 8.dp)
     ) {
         Text(
-            text = "កែប្រែទំនិញ",
+            text = stringResource(id = R.string.manage_update_title),
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
             color = TextPrimary
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "កែសម្រួលព័ត៌មានទំនិញរបស់អ្នកឱ្យគ្រប់គ្រាន់",
+            text = stringResource(id = R.string.manage_update_subtitle),
             fontSize = 12.sp,
             color = TextSecondary
         )
@@ -650,8 +677,8 @@ private fun UpdateProductSheet(
                 name = it
                 nameError = null
             },
-            label = { Text("ឈ្មោះទំនិញ *") },
-            placeholder = { Text("ឧ. អង្ករផ្ការំដួល") },
+            label = { Text(stringResource(id = R.string.manage_name_label)) },
+            placeholder = { Text(stringResource(id = R.string.manage_name_example)) },
             isError = nameError != null,
             supportingText = {
                 if (nameError != null) Text(nameError!!, color = FarmCoralCta)
@@ -674,7 +701,7 @@ private fun UpdateProductSheet(
                     price = it
                     priceError = null
                 },
-                label = { Text("តម្លៃ (៛) *") },
+                label = { Text(stringResource(id = R.string.manage_price_label)) },
                 placeholder = { Text("2500") },
                 isError = priceError != null,
                 supportingText = {
@@ -693,7 +720,7 @@ private fun UpdateProductSheet(
                     quantity = it
                     quantityError = null
                 },
-                label = { Text("បរិមាណស្តុក *") },
+                label = { Text(stringResource(id = R.string.manage_quantity_label)) },
                 placeholder = { Text("100") },
                 isError = quantityError != null,
                 supportingText = {
@@ -716,8 +743,8 @@ private fun UpdateProductSheet(
             OutlinedTextField(
                 value = category,
                 onValueChange = { category = it },
-                label = { Text("ប្រភេទ") },
-                placeholder = { Text("ស្រូវ អង្ករ") },
+                label = { Text(stringResource(id = R.string.manage_category_label)) },
+                placeholder = { Text(stringResource(id = R.string.manage_category_example)) },
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
                 colors = fieldColors,
@@ -727,7 +754,7 @@ private fun UpdateProductSheet(
             OutlinedTextField(
                 value = unit,
                 onValueChange = { unit = it },
-                label = { Text("ឯកតា") },
+                label = { Text(stringResource(id = R.string.manage_unit_label)) },
                 placeholder = { Text("kg") },
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
@@ -745,8 +772,8 @@ private fun UpdateProductSheet(
             OutlinedTextField(
                 value = location,
                 onValueChange = { location = it },
-                label = { Text("ទីតាំង") },
-                placeholder = { Text("ខេត្តបាត់ដំបង") },
+                label = { Text(stringResource(id = R.string.manage_location_label)) },
+                placeholder = { Text(stringResource(id = R.string.manage_location_example)) },
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
                 colors = fieldColors,
@@ -756,7 +783,7 @@ private fun UpdateProductSheet(
             OutlinedTextField(
                 value = phoneNumber,
                 onValueChange = { phoneNumber = it },
-                label = { Text("លេខទូរស័ព្ទ") },
+                label = { Text(stringResource(id = R.string.manage_phone_label)) },
                 placeholder = { Text("012345678") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 singleLine = true,
@@ -771,8 +798,8 @@ private fun UpdateProductSheet(
         OutlinedTextField(
             value = description,
             onValueChange = { description = it },
-            label = { Text("ការពិពណ៌នា") },
-            placeholder = { Text("គុណភាពល្អ ទើបប្រមូលផលថ្មីៗ") },
+            label = { Text(stringResource(id = R.string.manage_description_label)) },
+            placeholder = { Text(stringResource(id = R.string.manage_description_example)) },
             minLines = 2,
             maxLines = 3,
             shape = RoundedCornerShape(12.dp),
@@ -794,7 +821,7 @@ private fun UpdateProductSheet(
                 shape = RoundedCornerShape(12.dp),
                 border = BorderStroke(1.dp, BorderLight)
             ) {
-                Text("បោះបង់", color = TextSecondary, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(id = R.string.manage_cancel), color = TextSecondary, fontWeight = FontWeight.SemiBold)
             }
 
             Button(
@@ -803,9 +830,9 @@ private fun UpdateProductSheet(
                     val trimmedPrice = price.trim()
                     val trimmedQty = quantity.trim()
 
-                    nameError = if (trimmedName.isEmpty()) "សូមបញ្ចូលឈ្មោះទំនិញ" else null
-                    priceError = if (trimmedPrice.isEmpty()) "សូមបញ្ចូលតម្លៃ" else null
-                    quantityError = if (trimmedQty.isEmpty()) "សូមបញ្ចូលស្តុក" else null
+                    nameError = if (trimmedName.isEmpty()) errorNameRequired else null
+                    priceError = if (trimmedPrice.isEmpty()) errorPriceRequired else null
+                    quantityError = if (trimmedQty.isEmpty()) errorQuantityRequired else null
 
                     if (nameError == null && priceError == null && quantityError == null) {
                         onSave(
@@ -830,7 +857,7 @@ private fun UpdateProductSheet(
                 )
             ) {
                 Text(
-                    text = "រក្សាទុក",
+                    text = stringResource(id = R.string.manage_save),
                     fontWeight = FontWeight.Bold
                 )
             }
