@@ -162,54 +162,55 @@ class AuthRepositoryImpl(
         }
     }
 
-    // ================= VERIFY OTP =================
 
     // ================= VERIFY OTP =================
 
     suspend fun verifyOtp(email: String, otp: String): Result<VerifyResponse> {
         return try {
             val response = authApi.verifyOtp(
-                VerifyOtpRequest(
-                    otp = otp,
-                    email = email
-                )
+                VerifyOtpRequest(otp = otp, email = email)
             )
-            val body = response.body()
 
-            if (response.isSuccessful && body != null) {
-                val accessToken = body.resolveToken()
-                    ?.takeIf { it.isNotBlank() }
-                    ?: return Result.failure(
-                        Exception("Access token not found in verify_otp response")
-                    )
-
-                val refreshToken = body.refreshToken
-                    ?.takeIf { it.isNotBlank() }
-                    ?: tokenManager.getRefreshToken().orEmpty()
-
-                // Save to DataStore
-                tokenManager.saveTokens(
-                    access = accessToken,
-                    refresh = refreshToken
-                )
-
-                // Update Retrofit Token
-                RetrofitClient.updateTokens(accessToken, refreshToken)
-
-                Result.success(body)
-            } else {
+            if (!response.isSuccessful) {
                 val errMsg = response.errorBody()
                     ?.string()
                     ?.takeIf { it.isNotBlank() }
                     ?: "OTP verification failed (${response.code()})"
-
-                Result.failure(Exception(errMsg))
+                android.util.Log.e("AuthRepo", "verifyOtp failed: $errMsg")
+                return Result.failure(Exception(errMsg))
             }
+
+            val body = response.body()
+                ?: return Result.failure(Exception("Empty verify_otp response body"))
+
+            val accessToken = body.resolveToken()
+                ?.takeIf { it.isNotBlank() }
+                ?: return Result.failure(
+                    Exception("Access token not found in verify_otp response: $body")
+                )
+
+            val refreshToken = body.resolveRefreshToken()
+                ?.takeIf { it.isNotBlank() }
+                ?: tokenManager.getRefreshToken().orEmpty()
+
+            tokenManager.saveTokens(
+                access = accessToken,
+                refresh = refreshToken
+            )
+            RetrofitClient.updateTokens(accessToken, refreshToken)
+
+            android.util.Log.d(
+                "AuthRepo",
+                "verifyOtp saved tokens: access=${accessToken.take(10)} refresh=${refreshToken.take(10)}"
+            )
+            Result.success(body)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
+            android.util.Log.e("AuthRepo", "verifyOtp exception", e)
             Result.failure(e)
         }
     }
-
     // ================= LOGOUT =================
 
     suspend fun logout() {

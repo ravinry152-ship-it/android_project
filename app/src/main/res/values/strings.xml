@@ -236,6 +236,8 @@
     <string name="store_error_name">Please enter the shop name</string>
     <string name="store_error_farm">Please enter the farm name</string>
     <string name="store_error_address">Please enter the address</string>
+    <string name="store_link_label">Contact Link (link_contect)</string>
+    <string name="store_link_example">e.g. https://t.me/yourshop</string>
     <string name="store_save_changes">Save Changes</string>
 
     <!-- ViewModel messages -->

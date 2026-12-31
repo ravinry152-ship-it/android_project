@@ -1,5 +1,6 @@
 package com.example.farmerdegital.uiscreen.language
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Language
@@ -163,11 +165,13 @@ fun LanguageSelectionScreen(
             ) {
                 LanguageOption(
                     label = stringResource(id = R.string.language_khmer),
+                    flagRes = R.drawable.kh,
                     selected = selectedLanguage == LanguageManager.KHMER,
                     onClick = { selectedLanguage = LanguageManager.KHMER }
                 )
                 LanguageOption(
                     label = stringResource(id = R.string.language_english),
+                    flagRes = R.drawable.en,
                     selected = selectedLanguage == LanguageManager.ENGLISH,
                     onClick = { selectedLanguage = LanguageManager.ENGLISH }
                 )
@@ -200,10 +204,13 @@ fun LanguageSelectionScreen(
 @Composable
 private fun LanguageOption(
     label: String,
+    @DrawableRes flagRes: Int,
     selected: Boolean,
     onClick: () -> Unit
 ) {
     val shape = RoundedCornerShape(18.dp)
+    val flagShape = RoundedCornerShape(6.dp)
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -229,7 +236,17 @@ private fun LanguageOption(
                 unselectedColor = Color.White.copy(alpha = 0.6f)
             )
         )
-        Spacer(modifier = Modifier.size(10.dp))
+        Spacer(modifier = Modifier.width(8.dp))
+        Image(
+            painter = painterResource(id = flagRes),
+            contentDescription = label,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(width = 32.dp, height = 22.dp)
+                .clip(flagShape)
+                .border(0.75.dp, Color.White.copy(alpha = 0.35f), flagShape)
+        )
+        Spacer(modifier = Modifier.width(12.dp))
         Text(
             text = label,
             color = Color.White,

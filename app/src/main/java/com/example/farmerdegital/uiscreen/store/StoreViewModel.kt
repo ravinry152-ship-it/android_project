@@ -59,13 +59,14 @@ class StoreViewModel(
         farmName: String,
         storeName: String,
         address: String,
+        linkContect: String,
         onSuccess: () -> Unit = {}
     ) {
         submitStore(
             successMessage = msg(R.string.store_create_success),
             onSuccess = onSuccess
         ) {
-            repository.createStore(farmName, storeName, address)
+            repository.createStore(farmName, storeName, address, linkContect)
         }
     }
 
@@ -74,13 +75,14 @@ class StoreViewModel(
         farmName: String,
         storeName: String,
         address: String,
+        linkContect: String,
         onSuccess: () -> Unit = {}
     ) {
         submitStore(
             successMessage = msg(R.string.store_update_success),
             onSuccess = onSuccess
         ) {
-            repository.updateStore(id, farmName, storeName, address)
+            repository.updateStore(id, farmName, storeName, address, linkContect)
         }
     }
 

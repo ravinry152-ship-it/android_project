@@ -31,5 +31,10 @@ data class Product(
     val location: String,
 
     @SerializedName("phone_number")
-    val phoneNumber: String
-)
+    val phoneNumber: String,
+
+    @SerializedName("link_contect")
+    val linkContect: String? = null
+) {
+
+}

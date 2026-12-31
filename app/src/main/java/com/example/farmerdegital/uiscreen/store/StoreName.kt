@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Agriculture
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
@@ -139,8 +140,8 @@ private fun StoreNameContent(
     onNavigateBack: () -> Unit,
     onRefresh: () -> Unit,
     onShopClick: (FarmerShop) -> Unit,
-    onCreateShop: (farmName: String, storeName: String, address: String, onDone: () -> Unit) -> Unit,
-    onUpdateShop: (id: Int, farmName: String, storeName: String, address: String, onDone: () -> Unit) -> Unit,
+    onCreateShop: (farmName: String, storeName: String, address: String, linkContect: String, onDone: () -> Unit) -> Unit,
+    onUpdateShop: (id: Int, farmName: String, storeName: String, address: String, linkContect: String, onDone: () -> Unit) -> Unit,
     onDeleteShop: (id: Int) -> Unit,
     onClearSubmitError: () -> Unit
 ) {
@@ -325,8 +326,8 @@ private fun StoreNameContent(
                 isSubmitting = isSubmitting,
                 apiError = submitError,
                 onDismiss = { dismissCreateSheet() },
-                onSubmit = { farmName, storeName, address ->
-                    onCreateShop(farmName, storeName, address) {
+                onSubmit = { farmName, storeName, address, linkContect ->
+                    onCreateShop(farmName, storeName, address, linkContect) {
                         scope.launch {
                             sheetState.hide()
                         }.invokeOnCompletion {
@@ -353,8 +354,8 @@ private fun StoreNameContent(
                 apiError = submitError,
                 initialShop = targetEdit,
                 onDismiss = { if (!isSubmitting) editingShop = null },
-                onSubmit = { farmName, storeName, address ->
-                    onUpdateShop(targetEdit.id, farmName, storeName, address) {
+                onSubmit = { farmName, storeName, address, linkContect ->
+                    onUpdateShop(targetEdit.id, farmName, storeName, address, linkContect) {
                         editingShop = null
                     }
                 }
@@ -712,6 +713,29 @@ private fun FarmerShopCard(
                 )
             }
 
+            if (!shop.linkContect.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Link,
+                        contentDescription = null,
+                        tint = FarmGreenPrimary,
+                        modifier = Modifier.size(15.dp)
+                    )
+                    Spacer(modifier = Modifier.width(5.dp))
+                    Text(
+                        text = shop.linkContect,
+                        fontSize = 12.sp,
+                        color = FarmGreenPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
             if (shop.address.isNotBlank()) {
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(
@@ -815,13 +839,14 @@ private fun FarmerShopFormSheet(
     apiError: String? = null,
     initialShop: FarmerShop? = null,
     onDismiss: () -> Unit,
-    onSubmit: (farmName: String, storeName: String, address: String) -> Unit
+    onSubmit: (farmName: String, storeName: String, address: String, linkContect: String) -> Unit
 ) {
     val isEdit = initialShop != null
 
     var storeName by remember(initialShop) { mutableStateOf(initialShop?.storeName.orEmpty()) }
     var farmName by remember(initialShop) { mutableStateOf(initialShop?.farmName.orEmpty()) }
     var address by remember(initialShop) { mutableStateOf(initialShop?.address.orEmpty()) }
+    var linkContect by remember(initialShop) { mutableStateOf(initialShop?.linkContect.orEmpty()) }
 
     var storeNameError by remember(initialShop) { mutableStateOf<String?>(null) }
     var farmNameError by remember(initialShop) { mutableStateOf<String?>(null) }
@@ -979,6 +1004,22 @@ private fun FarmerShopFormSheet(
             modifier = Modifier.fillMaxWidth()
         )
 
+        Spacer(modifier = Modifier.height(6.dp))
+
+        OutlinedTextField(
+            value = linkContect,
+            onValueChange = {
+                linkContect = it
+            },
+            enabled = !isSubmitting,
+            label = { Text(stringResource(R.string.store_link_label)) },
+            placeholder = { Text(stringResource(R.string.store_link_example)) },
+            singleLine = true,
+            shape = RoundedCornerShape(12.dp),
+            colors = fieldColors,
+            modifier = Modifier.fillMaxWidth()
+        )
+
         Spacer(modifier = Modifier.height(16.dp))
 
         Row(
@@ -1009,13 +1050,14 @@ private fun FarmerShopFormSheet(
                     val trimmedStore = storeName.trim()
                     val trimmedFarm = farmName.trim()
                     val trimmedAddress = address.trim()
+                    val trimmedLink = linkContect.trim()
 
                     storeNameError = if (trimmedStore.isEmpty()) errorStoreName else null
                     farmNameError = if (trimmedFarm.isEmpty()) errorFarmName else null
                     addressError = if (trimmedAddress.isEmpty()) errorAddress else null
 
                     if (storeNameError == null && farmNameError == null && addressError == null) {
-                        onSubmit(trimmedFarm, trimmedStore, trimmedAddress)
+                        onSubmit(trimmedFarm, trimmedStore, trimmedAddress, trimmedLink)
                     }
                 },
                 enabled = !isSubmitting,

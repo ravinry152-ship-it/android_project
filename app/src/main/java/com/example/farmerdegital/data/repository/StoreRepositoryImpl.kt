@@ -20,13 +20,15 @@ class StoreRepositoryImpl {
     suspend fun createStore(
         farmName: String,
         storeName: String,
-        address: String
+        address: String,
+        linkContect: String
     ): Result<FarmerShop> = runCatching {
         val response = farmerApi.createStore(
             FarmerStoreRequest(
                 farmName = farmName,
                 storeName = storeName,
-                address = address
+                address = address,
+                linkContect = linkContect
             )
         )
         if (response.isSuccessful) {
@@ -40,14 +42,16 @@ class StoreRepositoryImpl {
         id: Int,
         farmName: String,
         storeName: String,
-        address: String
+        address: String,
+        linkContect: String
     ): Result<FarmerShop> = runCatching {
         val response = farmerApi.updateStore(
             id = id,
             request = FarmerStoreRequest(
                 farmName = farmName,
                 storeName = storeName,
-                address = address
+                address = address,
+                linkContect = linkContect
             )
         )
         if (response.isSuccessful) {

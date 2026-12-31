@@ -194,7 +194,7 @@ fun ForgotPassWordScreen(
         onClearError()
         onSendOtpClick(cleanEmail) {
             currentStep = OtpStep.OTP_VERIFY
-            resendCountdown = 30
+            resendCountdown = 120
         }
     }
 

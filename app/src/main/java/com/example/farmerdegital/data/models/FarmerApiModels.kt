@@ -24,7 +24,12 @@ data class FarmerShop(
     val telegramChatId: String? = null,
 
     @SerializedName("telegram_connected")
-    val telegramConnected: Boolean = false
+    val telegramConnected: Boolean = false,
+    @SerializedName("link_contect")
+    val linkContect: String? = null,
+
+    @SerializedName("user")
+    val userId: Int = 0
 )
 
 data class FarmerStoreRequest(
@@ -35,7 +40,10 @@ data class FarmerStoreRequest(
     val storeName: String,
 
     @SerializedName("address")
-    val address: String
+    val address: String,
+
+    @SerializedName("link_contect")
+    val linkContect: String = ""
 )
 
 data class FarmerStoreResponse(

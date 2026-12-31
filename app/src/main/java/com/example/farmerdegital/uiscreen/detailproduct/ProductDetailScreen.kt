@@ -1,5 +1,9 @@
 package com.example.farmerdegital.uiscreen.detailproduct
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,25 +29,25 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Storefront
-import androidx.compose.material.icons.outlined.AddShoppingCart
 import androidx.compose.material.icons.outlined.Eco
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.rounded.ChatBubble
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material.icons.rounded.Send
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -59,11 +63,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
@@ -90,6 +95,8 @@ private val BackgroundSoft = Color(0xFFF6F7F9)
 private val TextPrimary = Color(0xFF1A1D1A)
 private val TextSecondary = Color(0xFF64748B)
 private val BorderLight = Color(0xFFE2E8F0)
+private val TelegramBlue = Color(0xFF229ED9)
+private val MessengerBlue = Color(0xFF0084FF)
 
 private val productCategories = listOf(
     "ស្រូវ អង្ករ",
@@ -108,6 +115,34 @@ private fun resolveImageUrl(path: String?): String? {
         path
     } else {
         IMAGE_BASE_URL + path.trimStart('/')
+    }
+}
+
+private fun normalizeExternalUrl(rawLink: String?): String? {
+    val trimmed = rawLink?.trim().orEmpty()
+    if (trimmed.isBlank()) return null
+    return if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+        trimmed
+    } else {
+        "https://$trimmed"
+    }
+}
+
+private fun openExternalLink(context: Context, rawLink: String?, fallbackMessage: String) {
+    val url = normalizeExternalUrl(rawLink)
+    if (url == null) {
+        Toast.makeText(context, fallbackMessage, Toast.LENGTH_SHORT).show()
+        return
+    }
+    try {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        context.startActivity(intent)
+    } catch (e: Exception) {
+        Toast.makeText(
+            context,
+            "មិនអាចបើកតំណភ្ជាប់បានទេ ($url): ${e.localizedMessage}",
+            Toast.LENGTH_LONG
+        ).show()
     }
 }
 
@@ -133,8 +168,11 @@ data class ProductDetailUiModel(
     val sellerName: String = "កសិដ្ឋាន ធម្មជាតិខ្មែរ",
     val sellerLocation: String = "ខេត្តកណ្ដាល • ដឹកជញ្ជូនក្នុងថ្ងៃ",
     val phoneNumber: String = "",
+    val telegramUrl: String? = null,
+    val messengerUrl: String? = null,
     val imageUrl: String? = null,
-    val isVerified: Boolean = true
+    val isVerified: Boolean = true,
+    val linkContect: String? = null
 )
 
 private fun Product.toDetailUiModel(): ProductDetailUiModel {
@@ -150,8 +188,11 @@ private fun Product.toDetailUiModel(): ProductDetailUiModel {
         sellerName = storeName.orEmpty(),
         sellerLocation = location,
         phoneNumber = phoneNumber,
+        telegramUrl = null,
+        messengerUrl = null,
         imageUrl = resolveImageUrl(productImage),
-        isVerified = true
+        isVerified = true,
+        linkContect = this.linkContect
     )
 }
 
@@ -258,6 +299,7 @@ fun ProductDetailRoute(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductDetailScreen(
     product: ProductDetailUiModel = ProductDetailUiModel(),
@@ -266,16 +308,57 @@ fun ProductDetailScreen(
     onBuyNow: (ProductDetailUiModel, Int) -> Unit = { _, _ -> },
     onSellerClick: (ProductDetailUiModel) -> Unit = {}
 ) {
+    val context = LocalContext.current
     var quantity by remember(product.id) { mutableIntStateOf(1) }
     var isFavorite by remember(product.id) { mutableStateOf(false) }
+    var showContactSheet by remember(product.id) { mutableStateOf(false) }
 
-    val maxStock = product.stockKg.coerceAtLeast(1)
+    val telegramUrl = normalizeExternalUrl(product.telegramUrl)
+    val messengerUrl = normalizeExternalUrl(product.messengerUrl)
+    val contactLinkUrl = normalizeExternalUrl(product.linkContect)
+
     val unitPriceFormatted = remember(product.pricePerKg) {
         BigDecimal.valueOf(product.pricePerKg).stripTrailingZeros().toPlainString()
     }
     val totalPriceFormatted = remember(product.pricePerKg, quantity) {
         val total = product.pricePerKg * quantity
         DecimalFormat("#,###.##").format(total)
+    }
+
+    val handleContactClick: () -> Unit = {
+        when {
+            telegramUrl != null && messengerUrl != null -> {
+                showContactSheet = true
+            }
+            telegramUrl != null -> {
+                openExternalLink(
+                    context = context,
+                    rawLink = telegramUrl,
+                    fallbackMessage = "កសិករមិនទាន់បានដាក់ Link Telegram ទេ"
+                )
+            }
+            messengerUrl != null -> {
+                openExternalLink(
+                    context = context,
+                    rawLink = messengerUrl,
+                    fallbackMessage = "កសិករមិនទាន់បានដាក់ Link Messenger ទេ"
+                )
+            }
+            contactLinkUrl != null -> {
+                openExternalLink(
+                    context = context,
+                    rawLink = contactLinkUrl,
+                    fallbackMessage = "កសិករមិនទាន់បានដាក់ Link ទំនាក់ទំនងទេ"
+                )
+            }
+            else -> {
+                Toast.makeText(
+                    context,
+                    "កសិករមិនទាន់បានដាក់ Link Telegram ឬ Messenger ទេ",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
     }
 
     Scaffold(
@@ -285,7 +368,7 @@ fun ProductDetailScreen(
                 totalPriceText = "${totalPriceFormatted}៛",
                 quantity = quantity,
                 onAddToCart = { onAddToCart(product, quantity) },
-                onBuyNow = { onBuyNow(product, quantity) }
+                onContactFarmer = handleContactClick
             )
         }
     ) { innerPadding ->
@@ -295,7 +378,6 @@ fun ProductDetailScreen(
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
         ) {
-            // Hero Image + Overlay Back & Favorite Buttons
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -323,7 +405,6 @@ fun ProductDetailScreen(
                     }
                 }
 
-                // Top Overlay Bar
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -371,7 +452,6 @@ fun ProductDetailScreen(
                     }
                 }
 
-                // Category & Stock Badges
                 Row(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
@@ -406,7 +486,6 @@ fun ProductDetailScreen(
                 }
             }
 
-            // Main Product Info Card
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = Color.White,
@@ -443,30 +522,17 @@ fun ProductDetailScreen(
                             color = FarmGreenLight
                         ) {
                             Text(
-                                text = if (product.stockKg > 0) stringResource(id = R.string.detail_in_stock) else stringResource(id = R.string.detail_out_of_stock),
+                                text = if (product.stockKg > 0) {
+                                    stringResource(id = R.string.detail_in_stock)
+                                } else {
+                                    stringResource(id = R.string.detail_out_of_stock)
+                                },
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = FarmGreenPrimary,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                             )
                         }
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Quantity Selector Row
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(BackgroundSoft)
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-
-
-//
                     }
 
                     Spacer(modifier = Modifier.height(18.dp))
@@ -489,7 +555,6 @@ fun ProductDetailScreen(
 
                     Spacer(modifier = Modifier.height(18.dp))
 
-                    // Seller Card
                     Card(
                         onClick = { onSellerClick(product) },
                         modifier = Modifier.fillMaxWidth(),
@@ -591,6 +656,120 @@ fun ProductDetailScreen(
             }
         }
     }
+
+    if (showContactSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showContactSheet = false },
+            containerColor = Color.White
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = "ជ្រើសរើសវិធីទំនាក់ទំនងកសិករ",
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary
+                )
+
+                if (telegramUrl != null) {
+                    ContactChannelItem(
+                        title = "Telegram",
+                        subtitle = telegramUrl,
+                        icon = Icons.Rounded.Send,
+                        iconTint = TelegramBlue,
+                        onClick = {
+                            showContactSheet = false
+                            openExternalLink(
+                                context = context,
+                                rawLink = telegramUrl,
+                                fallbackMessage = "កសិករមិនទាន់បានដាក់ Link Telegram ទេ"
+                            )
+                        }
+                    )
+                }
+
+                if (messengerUrl != null) {
+                    ContactChannelItem(
+                        title = "Messenger",
+                        subtitle = messengerUrl,
+                        icon = Icons.Rounded.ChatBubble,
+                        iconTint = MessengerBlue,
+                        onClick = {
+                            showContactSheet = false
+                            openExternalLink(
+                                context = context,
+                                rawLink = messengerUrl,
+                                fallbackMessage = "កសិករមិនទាន់បានដាក់ Link Messenger ទេ"
+                            )
+                        }
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ContactChannelItem(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    iconTint: Color,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(14.dp),
+        color = BackgroundSoft,
+        border = BorderStroke(1.dp, BorderLight)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                modifier = Modifier.size(42.dp),
+                shape = CircleShape,
+                color = iconTint.copy(alpha = 0.14f)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = title,
+                        tint = iconTint,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary
+                )
+                Text(
+                    text = subtitle,
+                    fontSize = 12.sp,
+                    color = TextSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -598,7 +777,7 @@ private fun ProductDetailBottomBar(
     totalPriceText: String,
     quantity: Int,
     onAddToCart: () -> Unit,
-    onBuyNow: () -> Unit
+    onContactFarmer: () -> Unit
 ) {
     Surface(
         color = Color.White,
@@ -612,49 +791,8 @@ private fun ProductDetailBottomBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-//            Column(modifier = Modifier.weight(0.9f)) {
-//                Text(
-//                    text = "សរុប ($quantity kg)",
-//                    fontSize = 11.sp,
-//                    color = TextSecondary
-//                )
-//                Text(
-//                    text = totalPriceText,
-//                    fontSize = 17.sp,
-//                    fontWeight = FontWeight.ExtraBold,
-//                    color = FarmCoralCta,
-//                    maxLines = 1,
-//                    overflow = TextOverflow.Ellipsis
-//                )
-//            }
-
-//            OutlinedButton(
-//                onClick = onAddToCart,
-//                modifier = Modifier
-//                    .weight(1f)
-//                    .height(46.dp),
-//                shape = RoundedCornerShape(12.dp),
-//                border = BorderStroke(1.5.dp, FarmGreenPrimary),
-//                contentPadding = PaddingValues(horizontal = 8.dp)
-//            ) {
-//                Icon(
-//                    imageVector = Icons.Outlined.AddShoppingCart,
-//                    contentDescription = null,
-//                    tint = FarmGreenPrimary,
-//                    modifier = Modifier.size(18.dp)
-//                )
-//                Spacer(modifier = Modifier.width(6.dp))
-//                Text(
-//                    text = "កន្ត្រក",
-//                    fontSize = 13.sp,
-//                    fontWeight = FontWeight.SemiBold,
-//                    color = FarmGreenPrimary,
-//                    maxLines = 1
-//                )
-//            }
-
             Button(
-                onClick = onBuyNow,
+                onClick = onContactFarmer,
                 modifier = Modifier
                     .weight(1f)
                     .height(46.dp),
@@ -681,5 +819,3 @@ private fun ProductDetailBottomBar(
         }
     }
 }
-
-

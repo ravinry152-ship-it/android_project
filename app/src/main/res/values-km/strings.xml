@@ -236,6 +236,8 @@
     <string name="store_error_name">សូមបញ្ចូលឈ្មោះហាង</string>
     <string name="store_error_farm">សូមបញ្ចូលឈ្មោះកសិដ្ឋាន</string>
     <string name="store_error_address">សូមបញ្ចូលអាសយដ្ឋាន</string>
+    <string name="store_link_label">តំណទំនាក់ទំនង (link_contect)</string>
+    <string name="store_link_example">ឧ. https://t.me/yourshop</string>
     <string name="store_save_changes">រក្សាទុកការកែប្រែ</string>
 
     <!-- ViewModel messages -->
