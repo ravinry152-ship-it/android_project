@@ -101,6 +101,7 @@ private val MessengerBlue = Color(0xFF0084FF)
 private val productCategories = listOf(
     "ស្រូវ អង្ករ",
     "បន្លែផ្លែឈើ",
+    "ត្រីសាច់",
     "គ្រាប់ពូជ",
     "ជី និងថ្នាំកសិកម្ម",
     "កសិផលផ្សេងៗ"
@@ -161,7 +162,7 @@ data class ProductDetailUiModel(
     val categoryId: Int = 2,
     val farmerId: Int = 1,
     val name: String = "បន្លែស្រស់សរីរាង្គ (Fresh Organic Vegetables)",
-    val categoryName: String = "បន្លែរ",
+//    val categoryName: String = "បន្លែរ",
     val pricePerKg: Double = 3500.0,
     val stockKg: Int = 50,
     val description: String = "ផលិតផលកសិកម្មស្រស់ៗប្រមូលផលថ្មីៗពីកសិដ្ឋាន មិនប្រើថ្នាំគីមីលើសកម្រិត និងធានាគុណភាពសម្រាប់ការចម្អិនប្រចាំថ្ងៃ។",
@@ -181,7 +182,7 @@ private fun Product.toDetailUiModel(): ProductDetailUiModel {
         categoryId = category,
         farmerId = farmerId,
         name = productName,
-        categoryName = categoryName(category),
+//        categoryName = categoryName(category),
         pricePerKg = productPrice.toDoubleOrNull() ?: 0.0,
         stockKg = quantity,
         description = productDescription,
@@ -462,13 +463,13 @@ fun ProductDetailScreen(
                         shape = RoundedCornerShape(8.dp),
                         color = FarmGreenPrimary
                     ) {
-                        Text(
-                            text = localizedCategoryName(product.categoryId),
-                            color = Color.White,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                        )
+//                        Text(
+//                            text = localizedCategoryName(product.categoryId),
+//                            color = Color.White,
+//                            fontSize = 11.sp,
+//                            fontWeight = FontWeight.SemiBold,
+//                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+//                        )
                     }
 
                     Surface(
@@ -478,7 +479,7 @@ fun ProductDetailScreen(
                         Text(
                             text = stringResource(id = R.string.detail_stock, product.stockKg),
                             color = TextPrimary,
-                            fontSize = 11.sp,
+                            fontSize = 20.sp,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )

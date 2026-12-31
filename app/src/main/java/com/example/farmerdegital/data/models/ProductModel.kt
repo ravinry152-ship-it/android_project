@@ -27,6 +27,7 @@ data class Product(
 
     val category: Int,
 
+
     @SerializedName("location")
     val location: String,
 
@@ -38,3 +39,14 @@ data class Product(
 ) {
 
 }
+
+data class CategoryItem(
+    @SerializedName(value = "id", alternate = ["pk", "category_id"])
+    val id: Int = 0,
+
+    @SerializedName(value = "name_kh", alternate = ["nameKh", "name_khmer", "kh_name", "name"])
+    val nameKh: String? = null,
+
+    @SerializedName(value = "name_en", alternate = ["nameEn", "english_name", "en_name"])
+    val nameEn: String? = null
+)

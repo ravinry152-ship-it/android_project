@@ -279,4 +279,10 @@
     <string name="detail_no_location">Location not specified</string>
     <string name="detail_no_description">No detailed information for this product.</string>
     <string name="detail_seller_number">Farmer #%1$d</string>
+    <string name="category_meat">Meat</string>
+    <string name="market_cat_fertilizer">Fertilizer</string>
+    <string name="market_cat_seeds">Seeds</string>
+
+
+
 </resources>

@@ -30,9 +30,12 @@ import com.example.farmerdegital.uiscreen.auth.ForgotPassWordScreen
 import com.example.farmerdegital.uiscreen.auth.LoginScreen
 import com.example.farmerdegital.uiscreen.auth.Profile
 import com.example.farmerdegital.uiscreen.auth.SignupScreen
+import com.example.farmerdegital.uiscreen.daily.AddTransaction
+import com.example.farmerdegital.uiscreen.daily.DailySummary
 import com.example.farmerdegital.uiscreen.detailproduct.ProductDetailRoute
 import com.example.farmerdegital.uiscreen.homescreen.HomeScreen
 import com.example.farmerdegital.uiscreen.language.LanguageSelectionScreen
+import com.example.farmerdegital.uiscreen.notification.NotificationScreen
 import com.example.farmerdegital.uiscreen.product.MarKetScreen
 import com.example.farmerdegital.uiscreen.productlist.ManageProductsScreen
 import com.example.farmerdegital.uiscreen.productlist.PostProductScreen
@@ -41,6 +44,10 @@ import com.example.farmerdegital.uiscreen.welcomescreen.WelcomeScreen
 import kotlinx.coroutines.launch
 
 object Routes {
+    const val Daily = "daily"
+
+    const val ADD_TRANSACTION = "add_transaction"
+
     const val LANGUAGE = "language"
     const val WELCOME = "welcome"
     const val LOGIN = "login"
@@ -60,6 +67,8 @@ object Routes {
     const val DETAIL_PRODUCT = "detail_product"
 
     const val SEND_OTP = "send_otp"
+
+    const val Notification = "notification"
 
     fun detailProduct(productId: Int) = "$DETAIL_PRODUCT/$productId"
 }
@@ -367,6 +376,48 @@ fun AppNavigation() {
             )
         }
 
+
+        composable(Routes.Notification) {
+            NotificationScreen(
+                onNavigateBack = {
+                    if (!navController.popBackStack(Routes.HOME, inclusive = false)) {
+                        navController.navigate(Routes.HOME) {
+                            launchSingleTop = true
+                        }
+                    }
+                }
+            )
+        }
+
+        composable(Routes.Daily) {
+            DailySummary(
+                onNavigateBack = {
+                    if (!navController.popBackStack(Routes.HOME, inclusive = false)) {
+                        navController.navigate(Routes.HOME) {
+                            launchSingleTop = true
+                        }
+                    }
+                },
+                onAddTransactionClick = {
+                    navController.navigate(Routes.ADD_TRANSACTION)
+                }
+            )
+        }
+
+        composable(Routes.ADD_TRANSACTION) {
+            AddTransaction (
+                onNavigateBack = {
+                    if (!navController.popBackStack(Routes.Daily, inclusive = false)) {
+                        navController.navigate(Routes.Daily) {
+                            launchSingleTop = true
+                        }
+                    }
+                }
+            )
+        }
+
+
+
         composable(Routes.POST_PRODUCT) {
             PostProductScreen(
                 onNavigateBack = {
@@ -386,7 +437,6 @@ fun AppNavigation() {
             )
         }
 
-        // 6. Profile Screen
         composable(Routes.PROFILE) {
             Profile(
                 onNavigateBack = {
@@ -397,19 +447,20 @@ fun AppNavigation() {
                     }
                 },
                 onEditProfile = {
-                    // TODO: Navigate to Edit Profile screen if you have one
+                    // TODO: navController.navigate(Routes.EDIT_PROFILE)
                 },
                 onMyFarmsClick = {
-                    // TODO: Navigate to My Farms screen
+                    // TODO: navController.navigate(Routes.MY_FARMS)
                 },
                 onOrdersClick = {
-                    // TODO: Navigate to Orders screen
+                    // TODO: navController.navigate(Routes.ORDERS)
                 },
                 onLanguageClick = {
                     navController.navigate(Routes.LANGUAGE)
                 },
                 onHelpClick = {
-                    // TODO: Open Help & Support
+                    // Support bottom sheet នឹងបើកស្វ័យប្រវត្តិនៅក្នុង Profile()
+                    // ឬអាចបន្ថែម analytics / log ត្រង់នេះបាន
                 },
                 onLogout = {
                     coroutineScope.launch {

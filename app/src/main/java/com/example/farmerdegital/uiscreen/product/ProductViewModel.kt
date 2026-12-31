@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.farmerdegital.R
+import com.example.farmerdegital.data.models.CategoryItem
 import com.example.farmerdegital.data.models.Product
 import com.example.farmerdegital.data.repository.ProductRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,12 +17,15 @@ import okhttp3.RequestBody
 
 data class ProductUiState(
     val products: List<Product> = emptyList(),
+    val categories: List<CategoryItem> = emptyList(),
     val isLoading: Boolean = false,
     val error: String? = null,
     val actionMessage: String? = null
 ) {
     val errorMessage: String? get() = error
 }
+
+
 
 class ProductViewModel(
     application: Application
@@ -36,10 +40,6 @@ class ProductViewModel(
 
     private fun msg(resId: Int, vararg args: Any): String =
         getApplication<Application>().getString(resId, *args)
-
-    init {
-        loadProducts()
-    }
 
     fun loadProducts() {
         isMyProductsMode = false
@@ -259,6 +259,27 @@ class ProductViewModel(
                             error = error.message ?: msg(R.string.product_delete_failed)
                         )
                     }
+                }
+            )
+        }
+    }
+
+    init {
+        loadProducts()
+        fetchCategories() // Load categories ទុកជាស្រេចតាំងពីចូល ViewModel
+    }
+
+    fun fetchCategories() {
+        viewModelScope.launch {
+            repository.getCategories().fold(
+                onSuccess = { remoteCategories ->
+                    if (remoteCategories.isNotEmpty()) {
+                        _uiState.update { it.copy(categories = remoteCategories) }
+                    }
+                },
+                onFailure = { error ->
+                    error.printStackTrace()
+                    // ទុកឲ្យ UI ប្រើ fallback suggestedCategories ដោយស្វ័យប្រវត្តិ
                 }
             )
         }

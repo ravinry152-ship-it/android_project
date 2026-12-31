@@ -113,6 +113,8 @@ data class PromoSlideCard(
     @param:DrawableRes val imageRes: Int
 )
 
+
+
 data class FarmListing(
     val id: Int,
     val title: String,
@@ -151,7 +153,7 @@ private val topFourCategories = listOf(
         title = R.string.home_category_finance,
         imageRes = R.drawable.category3,
         badgeBg = Color(0xFFFFFDFD),
-        route = Routes.COMMODITY_PRICE
+        route = Routes.Daily
     ),
     AgriCategory(
         id = "traders_price",
@@ -209,8 +211,8 @@ fun HomeScreen(
                 id = product.id,
                 title = product.productName,
                 price = product.productPrice,
-                location = context.getString(R.string.home_new),
-                conditionOrUnit = context.getString(R.string.home_stock, product.quantity),
+                location = product.location,
+                conditionOrUnit = "Stock ${product.quantity}",
                 tagColor = FarmGreenPrimary,
                 accentBg = FarmGreenLight,
                 imageUrl = imageUrl
@@ -239,13 +241,21 @@ fun HomeScreen(
             FarmerBottomNavBar(
                 selectedIndex = selectedNavIndex,
                 onSelectIndex = { index ->
-                    if (index == 2) return@FarmerBottomNavBar
                     selectedNavIndex = index
                     when (index) {
-                        1 -> Unit // កំពុងនៅលើ HomeScreen
-                        2 -> Unit
-                        3 -> navController.navigate(Routes.POST_PRODUCT)
-                        4 -> Unit // TODO: Navigate ទៅ News / ព័ត៌មានថ្មីៗ
+                        1 -> navController.navigate(Routes.HOME) {
+                            launchSingleTop = true
+                        }
+                        2 -> navController.navigate(Routes.Notification) {
+                            launchSingleTop = true
+                        }
+                        3 -> navController.navigate(Routes.POST_PRODUCT) {
+                            launchSingleTop = true
+                        }
+                        4 -> {
+                            // ដូរទៅជា Route របស់ Notification Screen ក្នុង file Routes.kt របស់អ្នក
+                            // ឧទាហរណ៍៖ navController.navigate(Routes.NOTIFICATION) { launchSingleTop = true }
+                        }
                         5 -> navController.navigate(Routes.PROFILE) {
                             launchSingleTop = true
                         }
@@ -315,15 +325,35 @@ fun HomeScreen(
                         selectedCategoryId = selectedCategoryId,
                         onSelectCategory = { category ->
                             selectedCategoryId = category.id
+
                             when (category.id) {
-                                "buy" -> onBuyClick?.invoke() ?: navController.navigate(Routes.PRODUCT_ALL) {
-                                    launchSingleTop = true
+                                "buy" -> {
+                                    onBuyClick?.invoke()
+                                        ?: navController.navigate(Routes.PRODUCT_ALL) {
+                                            launchSingleTop = true
+                                        }
                                 }
-                                "sale" -> onListingClick?.invoke() ?: navController.navigate(Routes.PRODUCT_LIST)
-                                "commodity_price" -> onIncomeExpenseClick?.invoke()
-                                "traders_price" -> onMyShopClick?.invoke() ?: navController.navigate(
-                                    Routes.STORE_NAME
-                                )
+
+                                "sale" -> {
+                                    onListingClick?.invoke()
+                                        ?: navController.navigate(Routes.PRODUCT_LIST) {
+                                            launchSingleTop = true
+                                        }
+                                }
+
+                                "commodity_price" -> {
+                                    onIncomeExpenseClick?.invoke()
+                                        ?: navController.navigate(Routes.Daily) {
+                                            launchSingleTop = true
+                                        }
+                                }
+
+                                "traders_price" -> {
+                                    onMyShopClick?.invoke()
+                                        ?: navController.navigate(Routes.STORE_NAME) {
+                                            launchSingleTop = true
+                                        }
+                                }
                             }
                         }
                     )

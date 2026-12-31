@@ -99,4 +99,12 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 
+    implementation("androidx.compose.material:material-icons-extended")
+
+    // Shimmer skeleton loading ពេលកំពុងទាញទិន្នន័យពី API
+    implementation("com.valentinilk.shimmer:compose-shimmer:1.3.1")
+
+    // ជាជម្រើស៖ Lottie animation សម្រាប់ Empty state / Loading
+    implementation("com.airbnb.android:lottie-compose:6.6.2")
+
 }

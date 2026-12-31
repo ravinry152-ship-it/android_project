@@ -1,5 +1,6 @@
 package com.example.farmerdegital.uiscreen.auth
 
+import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -18,6 +19,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -28,6 +30,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -37,7 +40,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.farmerdegital.R
 
-// Agriculture-inspired color palette
 private val PrimaryGreen = Color(0xFF2E7D32)
 private val LightGreenBg = Color(0xFFE8F5E9)
 private val AccentAmber = Color(0xFFFF8F00)
@@ -54,12 +56,16 @@ fun Profile(
     onMyFarmsClick: () -> Unit = {},
     onOrdersClick: () -> Unit = {},
     onLanguageClick: () -> Unit = {},
-    onHelpClick: () -> Unit = {},
-    onLogout: () -> Unit = {}
+    onHelpClick: (() -> Unit)? = null,
+    onLogout: () -> Unit = {},
+    adminPhone: String = "+855 12 345 678",
+    adminTelegramUsername: String = "RyRavin"
 ) {
+    val context = LocalContext.current
     val userState by authViewModel.userState.collectAsState()
     var notificationsEnabled by remember { mutableStateOf(true) }
     var showLogoutDialog by remember { mutableStateOf(false) }
+    var showSupportSheet by remember { mutableStateOf(false) }
 
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
     var isUploadingPhoto by remember { mutableStateOf(false) }
@@ -72,14 +78,6 @@ fun Profile(
             selectedImageUri = uri
             uploadError = null
             isUploadingPhoto = true
-
-            // បើ AuthViewModel មាន uploadProfileImage រួចហើយ ឱ្យហៅវាត្រង់នេះ៖
-            // authViewModel.uploadProfileImage(uri) { success, errMsg ->
-            //     isUploadingPhoto = false
-            //     if (!success) {
-            //         uploadError = errMsg ?: "Upload រូបភាពបរាជ័យ"
-            //     }
-            // }
             isUploadingPhoto = false
         }
     }
@@ -99,7 +97,7 @@ fun Profile(
             name = state.user.username.ifBlank { stringResource(id = R.string.profile_unknown_farmer) },
             location = state.user.location.ifBlank { stringResource(id = R.string.profile_cambodia) },
             isVerified = state.user.isVerified,
-            avatarUrl = null // ប្តូរទៅ state.user.avatarUrl បើ User model មាន field នេះ
+            avatarUrl = null
         )
         is UserProfileUiState.Loading -> ProfileHeaderData(
             name = stringResource(id = R.string.profile_loading),
@@ -243,8 +241,11 @@ fun Profile(
                     ProfileMenuItem(
                         icon = Icons.AutoMirrored.Filled.HelpOutline,
                         title = stringResource(id = R.string.profile_help),
-                        subtitle = stringResource(id = R.string.profile_help_subtitle),
-                        onClick = onHelpClick
+                        subtitle = "$adminPhone • @$adminTelegramUsername",
+                        onClick = {
+                            showSupportSheet = true
+                            onHelpClick?.invoke()
+                        }
                     )
                 }
             }
@@ -282,6 +283,152 @@ fun Profile(
                 color = TextSecondary
             )
             Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+
+    if (showSupportSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showSupportSheet = false },
+            containerColor = Color.White,
+            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 28.dp)
+            ) {
+                Text(
+                    text = "ទំនាក់ទំនងពួគយេីង",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "ជ្រើសរើសវិធីទាក់ទងទៅកាន់ Admin App",
+                    fontSize = 13.sp,
+                    color = TextSecondary
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Phone Contact Card
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable {
+                            val cleanPhone = adminPhone.replace(" ", "")
+                            val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$cleanPhone"))
+                            context.startActivity(intent)
+                        },
+                    shape = RoundedCornerShape(14.dp),
+                    color = SurfaceGray,
+                    border = BorderStroke(1.dp, Color(0xFFE0E6E1))
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(42.dp)
+                                .clip(CircleShape)
+                                .background(LightGreenBg),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Phone,
+                                contentDescription = "Phone",
+                                tint = PrimaryGreen,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "លេខទូរស័ព្ទ Admin",
+                                fontSize = 12.sp,
+                                color = TextSecondary
+                            )
+                            Text(
+                                text = adminPhone,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = TextPrimary
+                            )
+                        }
+                        Text(
+                            text = "ហៅចេញ",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = PrimaryGreen
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Telegram Contact Card
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable {
+                            val username = adminTelegramUsername.removePrefix("@")
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/$username"))
+                            context.startActivity(intent)
+                        },
+                    shape = RoundedCornerShape(14.dp),
+                    color = SurfaceGray,
+                    border = BorderStroke(1.dp, Color(0xFFE0E6E1))
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(42.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFFE3F2FD)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.Send,
+                                contentDescription = "Telegram",
+                                tint = Color(0xFF0288D1),
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Telegram Admin",
+                                fontSize = 12.sp,
+                                color = TextSecondary
+                            )
+                            Text(
+                                text = "@$adminTelegramUsername",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = TextPrimary
+                            )
+                        }
+                        Text(
+                            text = "បើក Telegram",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFF0288D1)
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -582,10 +729,3 @@ private fun ProfileSwitchItem(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun ProfilePreview() {
-    MaterialTheme {
-        Profile()
-    }
-}

@@ -91,7 +91,7 @@
     <string name="home_retry">ព្យាយាមម្ដងទៀត</string>
     <string name="home_no_products">មិនទាន់មានទំនិញទេ</string>
     <string name="home_no_search_results">រកមិនឃើញទំនិញទេ</string>
-    <string name="home_search_hint">ស្វែងរកដំណាំ ត្រាក់ទ័រ គ្រាប់ពូជ...</string>
+    <string name="home_search_hint">ស្វែងរកផលិត...</string>
     <string name="home_learn_more">មើលបន្ថែម</string>
     <string name="nav_home">ទំព័រដើម</string>
     <string name="nav_notifications">ដំណឹង</string>
@@ -279,4 +279,8 @@
     <string name="detail_no_location">មិនបានបញ្ជាក់ទីតាំង</string>
     <string name="detail_no_description">មិនមានព័ត៌មានលម្អិតសម្រាប់ផលិតផលនេះទេ។</string>
     <string name="detail_seller_number">កសិករលេខ #%1$d</string>
+    <string name="category_meat">ត្រីសាច់</string>
+    <string name="market_cat_fertilizer">ជីថ្នាំគ្រាប់ពូជកសិកម្ម</string>
+    <string name="market_cat_seeds">គ្រាប់ពូជ</string>
+
 </resources>

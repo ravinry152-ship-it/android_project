@@ -1,5 +1,6 @@
 package com.example.farmerdegital.data.remote
 
+import com.example.farmerdegital.data.models.CategoryItem
 import com.example.farmerdegital.data.models.MessageResponse
 import com.example.farmerdegital.data.models.Product
 import okhttp3.MultipartBody
@@ -49,4 +50,12 @@ interface ProductApiService {
     suspend fun deleteProduct(
         @Path("id") id: Int
     ): Response<MessageResponse>
+
+
+    @GET("category/")
+    suspend fun getCategories(): List<CategoryItem>
+
+    @GET("categories/")
+    suspend fun getCategoriesPlural(): List<CategoryItem>
 }
+

@@ -1,5 +1,6 @@
 package com.example.farmerdegital.data.repository
 
+import com.example.farmerdegital.data.models.CategoryItem
 import com.example.farmerdegital.data.models.Product
 import com.example.farmerdegital.data.models.MessageResponse
 import com.example.farmerdegital.data.remote.RetrofitClient.productApi
@@ -60,6 +61,8 @@ class ProductRepository {
     }
 
 
+
+
     suspend fun postProductMultipart(
         productName: RequestBody,
         farmerId: RequestBody,
@@ -82,5 +85,26 @@ class ProductRepository {
             quantity = quantity,
             productImage = productImage
         )
+    }
+
+    suspend fun getCategories(): Result<List<CategoryItem>> {
+        var lastError: Throwable? = null
+
+        for (request in listOf(
+            suspend { productApi.getCategories() },
+            suspend { productApi.getCategoriesPlural() }
+        )) {
+            try {
+                val categories = request()
+                if (categories.isNotEmpty()) {
+                    return Result.success(categories)
+                }
+            } catch (e: Exception) {
+                lastError = e
+            }
+        }
+
+        return lastError?.let { Result.failure(it) }
+            ?: Result.success(emptyList())
     }
 }

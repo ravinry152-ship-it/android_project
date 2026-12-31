@@ -94,7 +94,7 @@ fun WelcomeScreen(
             badge = R.string.welcome_badge_1,
             title = R.string.welcome_title_1,
             description = R.string.welcome_desc_1,
-            imageRes = R.drawable.img_4
+            imageRes = R.drawable.wel1
         ),
         WelcomePage(
             badge = R.string.welcome_badge_2,
@@ -286,7 +286,7 @@ fun WelcomeScreen(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(215.dp)
+                                .height(280.dp)
                                 .clip(cardShape)
                                 .background(Color(0xFF134E22).copy(alpha = 0.5f))
                                 .border(
